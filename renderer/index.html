@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Digital Paper Manager</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+  <div class="titlebar">Digital Paper Manager</div>
+  <main class="shell">
+    <aside class="sidebar">
+      <h1>文件夹</h1>
+      <div class="device"><span class="device-icon">▣</span><strong>Digital Paper</strong></div>
+      <nav id="folders" aria-label="设备文件夹"></nav>
+      <div class="sidebar-actions">
+        <button id="new-folder" class="icon-button" title="新建文件夹">＋</button>
+        <button id="delete-folder" class="icon-button danger" title="删除文件夹">−</button>
+      </div>
+    </aside>
+    <section class="content">
+      <header class="toolbar">
+        <button data-action="upload"><svg viewBox="0 0 24 24"><path d="M12 16V3m0 0L7 8m5-5 5 5M5 14v6h14v-6"/></svg><span>上传</span></button>
+        <button data-action="download"><svg viewBox="0 0 24 24"><path d="M12 3v13m0 0 5-5m-5 5-5-5M5 20h14"/></svg><span>下载</span></button>
+        <button data-action="delete"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg><span>删除</span></button>
+        <button data-action="refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2 6m2 0v-6h-6"/></svg><span>刷新</span></button>
+        <button data-action="settings"><svg viewBox="0 0 24 24"><path d="M12 9a3 3 0 100 6 3 3 0 000-6zm8 3l-2-1 .2-2.2-2-2-2.2.2L13 4h-2l-1 2-2.2-.2-2 2L6 10l-2 1v2l2 1-.2 2.2 2 2L10 18l1 2h2l1-2 2.2.2 2-2L18 14l2-1z"/></svg><span>设置</span></button>
+      </header>
+      <div class="table-head"><span>名称</span><span>位置</span></div>
+      <div id="documents" class="document-list"></div>
+      <div id="empty" class="empty" hidden><div class="empty-icon">PDF</div><h2>这个文件夹是空的</h2><p>点击“上传”添加 PDF 文档</p></div>
+      <footer class="statusbar"><span id="status-dot"></span><span id="status">正在连接…</span><span class="spacer"></span><span id="count"></span></footer>
+    </section>
+  </main>
+  <dialog id="prompt-dialog"><form method="dialog"><h2 id="prompt-title"></h2><p id="prompt-message"></p><input id="prompt-input"><div><button value="cancel">取消</button><button id="prompt-confirm" value="default">确定</button></div></form></dialog>
+  <dialog id="settings-dialog"><form method="dialog"><h2>连接设置</h2><label>设备地址<input name="address" placeholder="digitalpaper.local 或 IP"></label><label>设备序列号<input name="serial" placeholder="自动发现时可选"></label><label>Client ID<input name="clientId"></label><label>私钥<input name="key"></label><label>dptrp1<input name="executable"></label><p>配置保存在 ~/.dptrp1/config，密钥仅用于本地设备认证。</p><div><button type="button" id="discover-device">查找设备</button><button type="button" id="open-pairing">配对新设备…</button><span class="dialog-spacer"></span><button value="cancel">取消</button><button id="save-settings" value="default">保存并连接</button></div></form></dialog>
+  <dialog id="pairing-dialog"><form method="dialog"><h2>配对电子纸</h2><ol><li>让 Mac 和电子纸连接同一网络。</li><li>在电子纸上关闭再开启 Wi-Fi；自动发现窗口通常只有几分钟。</li><li>点击“开始配对”，等待设备显示配对码。</li></ol><label>设备地址<input name="address" placeholder="自动发现时留空；也可填写 IP"></label><label>设备序列号<input name="serial" placeholder="可选，用于锁定自动发现设备"></label><p class="pairing-note">公司网络可能隔离客户端或屏蔽 Bonjour/mDNS。此时配对码不能查询 IP，请联系网络管理员或直接填写设备 IP。</p><div><button value="cancel">取消</button><button id="start-pairing" value="default">开始配对</button></div></form></dialog>
+  <dialog id="pin-dialog"><form method="dialog"><h2>输入配对码</h2><p>请输入电子纸屏幕上刚显示的配对码。</p><input id="pairing-pin" inputmode="numeric" autocomplete="one-time-code" maxlength="16" autofocus><div><button value="cancel">取消配对</button><button value="default">完成配对</button></div></form></dialog>
+  <div id="toast" role="status"></div>
+  <script src="renderer.js"></script>
+</body>
+</html>

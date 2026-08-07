@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.package-stage/
+.DS_Store
+*.log
+*.dat
+*.backup-*
+.dptrp1/
+.env
+.env.*
+coverage/
+*.png
+*.jpg
+*.jpeg

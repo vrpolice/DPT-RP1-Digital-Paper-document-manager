@@ -1,0 +1,27 @@
+#!/bin/zsh
+set -euo pipefail
+
+ROOT="${0:A:h}"
+RUNTIME="$ROOT/node_modules/electron/dist/Electron.app"
+OUT="$ROOT/dist/Digital Paper Manager.app"
+STAGE="$ROOT/.package-stage"
+
+[[ -d "$RUNTIME" ]] || { echo "Electron runtime missing; run npm install" >&2; exit 1; }
+[[ "$(uname -m)" == "arm64" ]] || { echo "This build script currently targets Apple Silicon (arm64)." >&2; exit 1; }
+rm -rf "$OUT" "$STAGE"
+mkdir -p "$ROOT/dist" "$STAGE/lib" "$STAGE/renderer"
+cp -R "$RUNTIME" "$OUT"
+cp "$ROOT/package.json" "$ROOT/main.js" "$ROOT/preload.js" "$STAGE/"
+cp "$ROOT/lib/"*.js "$STAGE/lib/"
+cp "$ROOT/renderer/"* "$STAGE/renderer/"
+
+rm -f "$OUT/Contents/Resources/default_app.asar"
+"$ROOT/node_modules/.bin/asar" pack "$STAGE" "$OUT/Contents/Resources/app.asar"
+/usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier local.dpt.digital-paper-manager" "$OUT/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Set :CFBundleName Digital Paper Manager" "$OUT/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Digital Paper Manager" "$OUT/Contents/Info.plist"
+/usr/bin/codesign --force --deep --sign - "$OUT"
+rm -rf "$STAGE"
+test -f "$OUT/Contents/Resources/app.asar"
+/usr/bin/codesign --verify --deep --strict "$OUT"
+echo "$OUT"
