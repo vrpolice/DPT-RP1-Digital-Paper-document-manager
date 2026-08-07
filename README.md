@@ -1,6 +1,6 @@
 # Digital Paper Manager
 
-Digital Paper Manager 是面向 Sony DPT-RP1 的 macOS 文档管理器。应用基于 Electron，通过外部 [`dptrp1`](https://github.com/janten/dpt-rp1-py) CLI 与设备通信。
+Digital Paper Manager 是面向 Sony DPT-RP1 的 macOS 文档管理器。应用基于 Electron，并内置由 [`dpt-rp1-py`](https://github.com/janten/dpt-rp1-py) 构建的 `dptrp1` CLI 与设备通信。
 
 > 本项目是社区开源项目，并非 Sony 官方产品，与 Sony 无关联，也未获得 Sony 的背书。
 
@@ -22,9 +22,9 @@ Digital Paper Manager 是面向 Sony DPT-RP1 的 macOS 文档管理器。应用�
 - Apple Silicon Mac（当前构建脚本输出 arm64 应用）
 - macOS 及 Node.js/npm
 - Sony DPT-RP1；其他 Digital Paper 型号未经验证
-- 已安装社区项目 `dpt-rp1-py` 提供的 `dptrp1` 命令
+- 安装发行版 App 时不需要另外安装 Python、pipx、后台服务或辅助脚本
 
-安装 `dpt-rp1-py` 后，请在应用“设置”中填写 `dptrp1` 的完整路径。应用不会捆绑 Python、上游 CLI 或 Sony 固件。
+发行版内置固定上游提交构建的 `dptrp1`、Python 运行时及所需 Python 包。设置中仍可指定外部 `dptrp1` 作为高级覆盖选项。应用不包含 Sony 固件。
 
 ## 安装与 Gatekeeper
 
@@ -38,7 +38,9 @@ npm test
 npm run build:mac
 ```
 
-产物位于 `dist/Digital Paper Manager.app`，业务代码封装在 `app.asar`。可用 `npm run release:zip` 在本机创建 arm64 ZIP；该命令不会上传或发布任何内容。
+源码构建还需要 Python 3 和网络连接，以安装固定版本的 PyInstaller 并从上游固定提交构建 CLI；这些只属于构建依赖，目标 Mac 不需要安装。构建缓存位于被 Git 忽略的 `.bundled-tools/`。
+
+产物位于 `dist/Digital Paper Manager.app`，业务代码封装在 `app.asar`，独立 CLI 位于 App 的 Resources 中。可用 `npm run release:zip` 在本机创建 arm64 ZIP；该命令不会上传或发布任何内容。
 
 ## 首次连接与配对
 
@@ -65,7 +67,7 @@ npm run build:mac
 
 ## 故障排查
 
-- **未找到 dptrp1**：安装 `dpt-rp1-py`，并在设置中填写命令的绝对路径。
+- **未找到 dptrp1**：发行版应已内置该命令；请重新安装完整 App。源码开发模式也可在设置中填写外部命令路径。
 - **缺少凭据**：在设置中选择“配对新设备”。
 - **无法发现设备**：重新开启设备 Wi-Fi 后尽快重试，或填写 IP；检查企业网络限制。
 - **认证失败**：确认 `deviceid.dat` 和 `privatekey.dat` 属于同一次成功配对。
@@ -81,6 +83,6 @@ npm run build:mac
 
 ## 致谢与许可证
 
-感谢 [janten/dpt-rp1-py](https://github.com/janten/dpt-rp1-py) 与 [Electron](https://www.electronjs.org/)。本项目只通过外部 `dptrp1` CLI 通信，不冒充上游作者，也不主张拥有上游代码版权。
+感谢 [janten/dpt-rp1-py](https://github.com/janten/dpt-rp1-py) 与 [Electron](https://www.electronjs.org/)。本项目通过独立的 `dptrp1` CLI 子进程通信，不冒充上游作者，也不主张拥有上游代码版权。发行版中的 Python 组件及依赖许可证收录于 App 内的 `Contents/Resources/dptrp1/THIRD_PARTY_LICENSES/`。
 
 本项目采用 [MIT License](LICENSE)。Sony 和 Digital Paper 是各自权利人的商标。本项目不包含 Sony 官方固件或 Sony 专有资源，且不是 Sony 官方产品。

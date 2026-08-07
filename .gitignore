@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .package-stage/
+.bundled-tools/
 .DS_Store
 *.log
 *.dat

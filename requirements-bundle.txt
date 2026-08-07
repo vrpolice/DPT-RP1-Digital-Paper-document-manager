@@ -1,0 +1,3 @@
+pyinstaller==6.21.0
+setuptools==80.10.2
+dpt-rp1-py @ git+https://github.com/janten/dpt-rp1-py.git@9dda9d9a16c20477bd19374866e2095705765f96

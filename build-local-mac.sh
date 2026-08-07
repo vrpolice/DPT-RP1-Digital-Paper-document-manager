@@ -5,9 +5,12 @@ ROOT="${0:A:h}"
 RUNTIME="$ROOT/node_modules/electron/dist/Electron.app"
 OUT="$ROOT/dist/Digital Paper Manager.app"
 STAGE="$ROOT/.package-stage"
+BUNDLED_DPTRP1="$ROOT/.bundled-tools/dptrp1"
 
 [[ -d "$RUNTIME" ]] || { echo "Electron runtime missing; run npm install" >&2; exit 1; }
 [[ "$(uname -m)" == "arm64" ]] || { echo "This build script currently targets Apple Silicon (arm64)." >&2; exit 1; }
+"$ROOT/scripts/build-bundled-dptrp1.sh" >/dev/null
+[[ -x "$BUNDLED_DPTRP1/dptrp1" ]] || { echo "Bundled dptrp1 build failed." >&2; exit 1; }
 rm -rf "$OUT" "$STAGE"
 mkdir -p "$ROOT/dist" "$STAGE/lib" "$STAGE/renderer"
 cp -R "$RUNTIME" "$OUT"
@@ -17,6 +20,7 @@ cp "$ROOT/renderer/"* "$STAGE/renderer/"
 
 rm -f "$OUT/Contents/Resources/default_app.asar"
 "$ROOT/node_modules/.bin/asar" pack "$STAGE" "$OUT/Contents/Resources/app.asar"
+cp -R "$BUNDLED_DPTRP1" "$OUT/Contents/Resources/dptrp1"
 /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier local.dpt.digital-paper-manager" "$OUT/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleName Digital Paper Manager" "$OUT/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Digital Paper Manager" "$OUT/Contents/Info.plist"

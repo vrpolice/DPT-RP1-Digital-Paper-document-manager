@@ -69,3 +69,9 @@ test('resource paths are based on the application directory, not cwd', () => {
   assert.match(source, /path\.join\(__dirname, 'renderer', 'index\.html'\)/);
   assert.doesNotMatch(source, /process\.cwd\(\)/);
 });
+
+test('packaged first run selects the bundled dptrp1 executable', () => {
+  const resources = path.join(os.tmpdir(), 'Example.app', 'Contents', 'Resources');
+  const cfg = defaultConfig('/tmp/example-home', resources);
+  assert.equal(cfg.executable, path.join(resources, 'dptrp1', 'dptrp1'));
+});
