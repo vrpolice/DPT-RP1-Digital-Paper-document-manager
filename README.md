@@ -1,36 +1,40 @@
 # Digital Paper Manager
 
-Digital Paper Manager 是面向 Sony DPT-RP1 的 macOS 文档管理器。应用基于 Electron，并内置由 [`dpt-rp1-py`](https://github.com/janten/dpt-rp1-py) 构建的 `dptrp1` CLI 与设备通信。
+English | [简体中文](README.zh-CN.md)
 
-> 本项目是社区开源项目，并非 Sony 官方产品，与 Sony 无关联，也未获得 Sony 的背书。
+Digital Paper Manager is an open-source macOS document manager for the Sony DPT-RP1. It is built with Electron and communicates with the device through a bundled, self-contained `dptrp1` CLI built from [`janten/dpt-rp1-py`](https://github.com/janten/dpt-rp1-py).
 
-## 功能
+> This is an independent community project. It is not an official Sony product and is not affiliated with or endorsed by Sony.
 
-- 启动时通过 Bonjour/mDNS 自动发现 DPT-RP1 并更新变化后的 IP，也可手动输入设备 IP 或序列号辅助发现
-- 引导首次配对，并使用本机 `deviceid.dat` 与 `privatekey.dat` 完成认证
-- 浏览、新建和删除设备文件夹
-- 上传、下载和删除 PDF；所有删除操作均需二次确认
-- 读取和保存 `~/.dptrp1/config`
-- 针对企业网络、缺少命令或凭据提供中文提示
+## Features
 
-## 截图
+- Discovers DPT-RP1 devices through Bonjour/mDNS at startup and saves changed IP addresses
+- Supports manual IP addresses and serial-assisted discovery
+- English and Simplified Chinese UI; follows the macOS language on first launch and can be changed in Settings
+- Guides first-time pairing and uses local `deviceid.dat` and `privatekey.dat` credentials
+- Browses, creates, and deletes device folders
+- Uploads, downloads, and deletes PDF documents
+- Requires confirmation before every delete operation
+- Reads and saves `~/.dptrp1/config`
+- Provides clear guidance for corporate networks, missing credentials, and connection failures
 
-截图将在后续 Release 中补充。仓库不包含可能泄露设备或文档信息的 QA 截图。
+## Screenshots
 
-## 系统要求与支持设备
+Screenshots will be added to a future release. QA screenshots that might expose device or document information are intentionally excluded from the repository.
 
-- Apple Silicon Mac（当前构建脚本输出 arm64 应用）
-- macOS 及 Node.js/npm
-- Sony DPT-RP1；其他 Digital Paper 型号未经验证
-- 安装发行版 App 时不需要另外安装 Python、pipx、后台服务或辅助脚本
+## Requirements and Supported Devices
 
-发行版内置固定上游提交构建的 `dptrp1`、Python 运行时及所需 Python 包。设置中仍可指定外部 `dptrp1` 作为高级覆盖选项。应用不包含 Sony 固件。
+- Apple Silicon Mac (the current build targets arm64)
+- Sony DPT-RP1; other Digital Paper models have not been verified
+- No separate Python, pipx, background service, or helper script is required for the release build
 
-## 安装与 Gatekeeper
+The release app bundles a pinned `dpt-rp1-py` revision, a Python runtime, and the required Python packages. An external `dptrp1` path can still be selected in Settings as an advanced override. Sony firmware is not included.
 
-从 GitHub Release 下载 ZIP，解压后将应用移入“应用程序”。本地构建采用 ad-hoc 签名，**未经 Apple 公证**；首次启动可能需要在 Finder 中按住 Control 点击应用并选择“打开”。
+## Installation and Gatekeeper
 
-## 从源码构建
+Download the ZIP from GitHub Releases, extract it, and move **Digital Paper Manager.app** to Applications. The local build uses an ad-hoc signature and is **not notarized by Apple**. On first launch, you may need to Control-click the app in Finder and choose **Open**.
+
+## Building from Source
 
 ```bash
 npm install
@@ -38,51 +42,54 @@ npm test
 npm run build:mac
 ```
 
-源码构建还需要 Python 3 和网络连接，以安装固定版本的 PyInstaller 并从上游固定提交构建 CLI；这些只属于构建依赖，目标 Mac 不需要安装。构建缓存位于被 Git 忽略的 `.bundled-tools/`。
+Source builds also require Python 3 and network access to install a pinned PyInstaller version and build the CLI from a pinned upstream commit. These are build-time dependencies only; the target Mac does not need them. Build caches are stored in the ignored `.bundled-tools/` directory.
 
-产物位于 `dist/Digital Paper Manager.app`，业务代码封装在 `app.asar`，独立 CLI 位于 App 的 Resources 中。可用 `npm run release:zip` 在本机创建 arm64 ZIP；该命令不会上传或发布任何内容。
+The app is written to `dist/Digital Paper Manager.app`. Application code is stored in `app.asar`, while the standalone CLI is placed in the app Resources directory. Run `npm run release:zip` to create a local arm64 release ZIP; the command never uploads or publishes anything.
 
-## 首次连接与配对
+## First Connection and Pairing
 
-配置文件不存在时应用仍可启动。打开“设置”，选择以下方式之一：
+The app starts normally even when no configuration exists. At startup it first attempts Bonjour/mDNS discovery using the saved serial number, saves the discovered address, and then synchronizes the library. If mDNS is unavailable, it falls back to the saved manual address.
 
-1. 保持设备唤醒，关闭后重新开启 Wi-Fi，再点击“查找设备”。Bonjour/mDNS 的发现窗口通常只有几分钟。
-2. 自动发现失败时，直接填写设备当前 IP。
-3. 可填写序列号帮助自动发现锁定目标；配对码本身不能反向查询 IP。
-4. 缺少凭据时选择“配对新设备”，按提示输入设备屏幕显示的配对码。
+To pair a new device:
 
-如果现有凭据有效，无需重新配对。重新配对会先为已有凭据创建带时间戳的备份；失败时应用恢复原凭据，不会用不完整结果覆盖它们。
+1. Connect the Mac and Digital Paper to the same network.
+2. Turn Wi-Fi off and on again on the device. The discovery window is usually available for only a few minutes.
+3. Open **Settings**, use **Find Device**, or enter the current device IP manually.
+4. Choose **Pair New Device** and enter the code shown on the device.
 
-## 企业网络限制
+A pairing code cannot be used to reverse-lookup the device IP. Existing valid credentials do not require pairing again. Before re-pairing, the app backs up existing credentials; if pairing fails, the original files are restored.
 
-企业 Wi-Fi 可能屏蔽 mDNS，或通过客户端隔离阻止 Mac 与设备互访。此时请手动输入设备 IP；若 IP 仍不可达，需要网络管理员允许同一网络内的设备通信。
+## Corporate Network Limitations
 
-## 文件夹与文档管理
+Corporate Wi-Fi may block mDNS or prevent devices from communicating through client isolation. Enter the device IP manually when discovery fails. If the IP is still unreachable, ask the network administrator to allow device-to-device traffic.
 
-连接成功后可浏览文件夹、上传或下载 PDF。应用只将 `list-documents` 中以 `.pdf` 结尾的设备路径显示为文档。删除文档或文件夹前都会显示确认对话框；请注意设备端删除通常无法撤销。
+## Folder and Document Management
 
-## 隐私
+After connecting, you can browse folders and upload or download PDFs. Only `.pdf` paths returned by `list-documents` are displayed as documents. Deleting a document or folder always opens a confirmation dialog; deletion on the device is normally irreversible.
 
-凭据和配置仅保存在用户目录下的 `~/.dptrp1/`，不会复制进应用或仓库。本项目不包含用户凭据、设备密钥、设备文档列表、Sony 官方固件或 Sony 专有资源。请勿将 `*.dat`、配置内容、日志或含设备信息的截图提交到 issue。
+## Privacy
 
-## 故障排查
+Configuration and credentials remain in `~/.dptrp1/`. They are never copied into the application or repository. This project does not include user credentials, device keys, device document listings, Sony firmware, or proprietary Sony resources. Do not attach `*.dat` files, configuration contents, logs, or screenshots containing device information to public issues.
 
-- **未找到 dptrp1**：发行版应已内置该命令；请重新安装完整 App。源码开发模式也可在设置中填写外部命令路径。
-- **缺少凭据**：在设置中选择“配对新设备”。
-- **无法发现设备**：重新开启设备 Wi-Fi 后尽快重试，或填写 IP；检查企业网络限制。
-- **认证失败**：确认 `deviceid.dat` 和 `privatekey.dat` 属于同一次成功配对。
-- **Finder 启动失败**：确认使用完整的 `dptrp1` 路径，并按 Gatekeeper 步骤首次打开。
+## Troubleshooting
 
-## 开发与测试
+- **Device not found:** Turn device Wi-Fi off and on, retry promptly, or enter its current IP manually.
+- **Missing credentials:** Open Settings and choose **Pair New Device**.
+- **Authentication failed:** Confirm that `deviceid.dat` and `privatekey.dat` came from the same successful pairing.
+- **Bundled dptrp1 missing:** Reinstall the complete app. Development mode can use an external absolute path.
+- **Corporate network:** Check mDNS blocking and client-isolation policies.
+- **Gatekeeper prevents launch:** Follow the Control-click → Open procedure above.
 
-运行 `npm test`。测试使用文档保留地址 `192.0.2.10` 和虚构序列号 `5000000`，不会连接真实设备。真实设备验证应仅限自动发现、`list-folders`、`list-documents` 和界面加载；不要用测试执行上传、删除或重新配对。
+## Development and Testing
 
-## GitHub Release
+Run `npm test`. Tests use the documentation address `192.0.2.10` and fictional serial number `5000000`; they do not connect to a real device. Real-device verification should be limited to automatic discovery, `list-folders`, `list-documents`, and UI loading. Do not upload, delete, or re-pair during automated testing.
 
-维护者可运行 `npm run release:zip` 创建 `dist/Digital-Paper-Manager-mac-arm64.zip`，检查签名与内容后手动上传到 GitHub Release。`dist/` 被 Git 忽略，构建和 ZIP 脚本都不会自动发布。
+## GitHub Releases
 
-## 致谢与许可证
+Maintainers can run `npm run release:zip` to create `dist/Digital-Paper-Manager-mac-arm64.zip`, inspect it, and upload it manually to GitHub Releases. `dist/` is ignored, and no build script publishes automatically.
 
-感谢 [janten/dpt-rp1-py](https://github.com/janten/dpt-rp1-py) 与 [Electron](https://www.electronjs.org/)。本项目通过独立的 `dptrp1` CLI 子进程通信，不冒充上游作者，也不主张拥有上游代码版权。发行版中的 Python 组件及依赖许可证收录于 App 内的 `Contents/Resources/dptrp1/THIRD_PARTY_LICENSES/`。
+## Acknowledgements and License
 
-本项目采用 [MIT License](LICENSE)。Sony 和 Digital Paper 是各自权利人的商标。本项目不包含 Sony 官方固件或 Sony 专有资源，且不是 Sony 官方产品。
+Thanks to [janten/dpt-rp1-py](https://github.com/janten/dpt-rp1-py) and [Electron](https://www.electronjs.org/). This project invokes `dptrp1` as a separate CLI process and does not claim authorship or ownership of upstream code. Third-party licenses bundled with the release are located at `Contents/Resources/dptrp1/THIRD_PARTY_LICENSES/`.
+
+This project is licensed under the [MIT License](LICENSE). Sony and Digital Paper are trademarks of their respective owners. This project contains no official Sony firmware or proprietary Sony resources and is not an official Sony product.
