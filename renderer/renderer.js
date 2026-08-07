@@ -26,9 +26,9 @@ function render() {
   $('#delete-folder').disabled=state.busy||state.folder==='Document';
 }
 
-async function refresh() {
-  setBusy(true,'正在同步电子纸…'); render();
-  try { const data=await window.dpt.snapshot(); state.folders=data.folders; state.documents=data.documents; if(!state.folders.includes(state.folder))state.folder='Document'; $('#status-dot').className='online'; $('#status').textContent='已连接 · Digital Paper (DPT-RP1)'; }
+async function refresh(initial=false) {
+  setBusy(true,initial?'正在查找电子纸…':'正在同步电子纸…'); render();
+  try { const data=await (initial?window.dpt.initialSnapshot():window.dpt.snapshot()); state.folders=data.folders; state.documents=data.documents; if(!state.folders.includes(state.folder))state.folder='Document'; $('#status-dot').className='online'; $('#status').textContent='已连接 · Digital Paper (DPT-RP1)'; }
   catch(error){$('#status-dot').className='error';$('#status').textContent='连接失败';toast(errorMessage(error));}
   finally{setBusy(false);render();}
 }
@@ -50,4 +50,4 @@ window.dpt.onPairingPinRequested(()=>{const d=$('#pin-dialog');const input=$('#p
 document.querySelector('[data-action=upload]').onclick=upload;document.querySelector('[data-action=download]').onclick=download;document.querySelector('[data-action=delete]').onclick=deleteDocument;document.querySelector('[data-action=refresh]').onclick=refresh;document.querySelector('[data-action=settings]').onclick=settings;$('#new-folder').onclick=newFolder;$('#delete-folder').onclick=deleteFolder;
 $('#open-pairing').onclick=pairing;
 $('#discover-device').onclick=discoverDevice;
-refresh();
+refresh(true);

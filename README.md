@@ -6,7 +6,7 @@ Digital Paper Manager 是面向 Sony DPT-RP1 的 macOS 文档管理器。应用�
 
 ## 功能
 
-- 通过 Bonjour/mDNS 自动发现 DPT-RP1，也可输入设备 IP 或序列号辅助发现
+- 启动时通过 Bonjour/mDNS 自动发现 DPT-RP1 并更新变化后的 IP，也可手动输入设备 IP 或序列号辅助发现
 - 引导首次配对，并使用本机 `deviceid.dat` 与 `privatekey.dat` 完成认证
 - 浏览、新建和删除设备文件夹
 - 上传、下载和删除 PDF；所有删除操作均需二次确认

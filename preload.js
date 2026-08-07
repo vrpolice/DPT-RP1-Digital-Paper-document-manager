@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('dpt', {
   cancelPairing: () => ipcRenderer.invoke('pairing:cancel'),
   onPairingPinRequested: callback => ipcRenderer.on('pairing:pin-requested', callback),
   snapshot: () => ipcRenderer.invoke('library:snapshot'),
+  initialSnapshot: () => ipcRenderer.invoke('library:initial-snapshot'),
   createFolder: path => ipcRenderer.invoke('folder:create', path),
   deleteFolder: path => ipcRenderer.invoke('folder:delete', path),
   deleteDocument: path => ipcRenderer.invoke('document:delete', path),
