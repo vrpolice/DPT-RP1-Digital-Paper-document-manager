@@ -16,7 +16,7 @@ contextBridge.exposeInMainWorld('dpt', {
   upload: folder => ipcRenderer.invoke('document:upload', folder),
   uploadFiles: (folder, paths) => ipcRenderer.invoke('document:upload-files', folder, paths),
   pathForFile: file => webUtils.getPathForFile(file),
-  prepareDrag: document => ipcRenderer.invoke('document:prepare-drag', document),
-  startDrag: token => ipcRenderer.send('document:start-drag', token),
+  startFilePromise: document => ipcRenderer.send('document:start-file-promise', document),
+  onFilePromiseError: callback => ipcRenderer.on('file-promise:error', (_event, message) => callback(message)),
   download: document => ipcRenderer.invoke('document:download', document)
 });

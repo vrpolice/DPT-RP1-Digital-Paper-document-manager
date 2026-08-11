@@ -15,7 +15,7 @@ Digital Paper Manager 是面向 Sony DPT-RP1 的 macOS 文档管理器。应用�
 - 引导首次配对，并使用本机 `deviceid.dat` 与 `privatekey.dat` 完成认证
 - 浏览、新建和删除设备文件夹
 - 上传、下载和删除 PDF；所有删除操作均需二次确认
-- 支持从 Finder 拖入 PDF 上传，并通过受保护的临时缓存将设备 PDF 拖到 Finder
+- 支持从 Finder 拖入 PDF 上传，并通过 macOS 原生 File Promise 一次拖出下载
 - 读取和保存 `~/.dptrp1/config`
 - 针对企业网络、缺少命令或凭据提供清晰提示
 
@@ -35,7 +35,7 @@ npm test
 npm run build:mac
 ```
 
-源码构建需要 Node.js/npm、Python 3 和网络连接。目标 Mac 不需要这些构建工具。产物为 `dist/Digital Paper Manager.app`；运行 `npm run release:zip` 可创建本地 ZIP，但不会自动发布。
+源码构建需要 Node.js/npm、Python 3、Xcode Command Line Tools、Node N-API 头文件和网络连接。Python 用于构建固定版本的 CLI，Objective-C++ 用于构建 macOS 原生 File Promise 组件；目标 Mac 不需要这些构建工具。产物为 `dist/Digital Paper Manager.app`；运行 `npm run release:zip` 可创建本地 ZIP，但不会自动发布。
 
 ## 连接与配对
 
@@ -49,7 +49,7 @@ App 启动时优先通过 Bonjour/mDNS 自动发现设备并保存变化后的 I
 
 应用支持浏览文件夹、新建/删除文件夹，以及上传、下载和删除 PDF。所有删除操作都需要二次确认。
 
-可将 Finder 中的 PDF 拖到当前文件夹或侧栏中的指定文件夹。将设备 PDF 拖出时，第一次拖动会准备仅当前用户可读的临时副本；看到准备完成提示后，再次拖到 Finder。失败下载会立即清理，已准备文件会在拖拽后、App 退出时或下次启动的过期缓存清理中删除。缓存清理不会删除 Finder 副本或设备原文件。
+可将 Finder 中的 PDF 一次拖到当前文件夹或侧栏中的指定文件夹上传。设备 PDF 也可以一次拖到 Finder：macOS 通过原生 File Promise 在放下时提供目标位置，App 随后直接下载到该位置，不需要预下载缓存或第二次拖动。
 
 配置和凭据仅保存在 `~/.dptrp1/`，不会打包进 App 或仓库。本项目不包含用户凭据、设备密钥、设备文档列表、Sony 固件或 Sony 专有资源。
 

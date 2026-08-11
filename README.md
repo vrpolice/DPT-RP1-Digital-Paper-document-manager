@@ -16,7 +16,7 @@ Digital Paper Manager is an open-source macOS document manager for the Sony DPT-
 - Guides first-time pairing and uses local `deviceid.dat` and `privatekey.dat` credentials
 - Browses, creates, and deletes device folders
 - Uploads, downloads, and deletes PDF documents
-- Accepts PDFs dragged from Finder into a device folder and supports dragging device PDFs back to Finder through a protected temporary cache
+- Accepts PDFs dragged from Finder into a device folder and uses native macOS File Promises for one-step drag-out downloads
 - Requires confirmation before every delete operation
 - Reads and saves `~/.dptrp1/config`
 - Provides clear guidance for corporate networks, missing credentials, and connection failures
@@ -45,7 +45,7 @@ npm test
 npm run build:mac
 ```
 
-Source builds also require Python 3 and network access to install a pinned PyInstaller version and build the CLI from a pinned upstream commit. These are build-time dependencies only; the target Mac does not need them. Build caches are stored in the ignored `.bundled-tools/` directory.
+Source builds also require Python 3, Xcode Command Line Tools, Node N-API headers, and network access. Python builds the pinned CLI runtime, while Objective-C++ builds the native macOS File Promise component. These are build-time dependencies only; the target Mac does not need them. Build caches are stored in ignored build directories.
 
 The app is written to `dist/Digital Paper Manager.app`. Application code is stored in `app.asar`, while the standalone CLI is placed in the app Resources directory. Run `npm run release:zip` to create a local arm64 release ZIP; the command never uploads or publishes anything.
 
@@ -70,7 +70,7 @@ Corporate Wi-Fi may block mDNS or prevent devices from communicating through cli
 
 After connecting, you can browse folders and upload or download PDFs. Only `.pdf` paths returned by `list-documents` are displayed as documents. Deleting a document or folder always opens a confirmation dialog; deletion on the device is normally irreversible.
 
-PDFs can be dropped from Finder onto the current folder or a folder in the sidebar. To drag a device PDF to Finder, drag it once to prepare a private temporary copy; when the app reports that it is ready, drag the row again to Finder. Failed downloads are removed immediately. Prepared files are removed after dragging, when the app exits, or during stale-cache cleanup on the next launch. Finder copies and device originals are never removed by cache cleanup.
+PDFs can be dropped from Finder onto the current folder or a folder in the sidebar. Device PDFs can be dragged to Finder in one step: macOS supplies the destination through a native File Promise, and the app downloads directly to that location after the drop. No pre-download cache or second drag is required. Dragging files into the app also remains a single-step upload; the highlighted folder determines the destination.
 
 ## Privacy
 

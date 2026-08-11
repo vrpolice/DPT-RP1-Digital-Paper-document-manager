@@ -2,6 +2,7 @@ node_modules/
 dist/
 .package-stage/
 .bundled-tools/
+.native-build/
 .DS_Store
 *.log
 *.dat

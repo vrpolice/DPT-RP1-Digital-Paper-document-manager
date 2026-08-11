@@ -4,7 +4,8 @@
   "description": "Sony Digital Paper document manager for macOS",
   "main": "main.js",
   "scripts": {
-    "start": "electron .",
+    "build:native": "./scripts/build-file-promise.sh",
+    "start": "npm run build:native && electron .",
     "test": "node --test tests/*.test.js",
     "bundle:dptrp1": "./scripts/build-bundled-dptrp1.sh",
     "build:mac": "./build-local-mac.sh",
