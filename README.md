@@ -97,4 +97,4 @@ Maintainers can run `npm run release:zip` to create `dist/Digital-Paper-Manager-
 
 Thanks to [janten/dpt-rp1-py](https://github.com/janten/dpt-rp1-py) and [Electron](https://www.electronjs.org/). This project invokes `dptrp1` as a separate CLI process and does not claim authorship or ownership of upstream code. Third-party licenses bundled with the release are located at `Contents/Resources/dptrp1/THIRD_PARTY_LICENSES/`.
 
-This project is licensed under the [MIT License](LICENSE). Sony and Digital Paper are trademarks of their respective owners. This project contains no official Sony firmware or proprietary Sony resources and is not an official Sony product.
+This project, including the original application icon in `assets/`, is distributed under the [MIT License](LICENSE). Sony and Digital Paper are trademarks of their respective owners. The icon does not use Sony logos or proprietary Sony artwork. This project contains no official Sony firmware or proprietary Sony resources and is not an official Sony product.

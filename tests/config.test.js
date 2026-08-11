@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { defaultConfig, loadConfig, parseConfig } = require('../lib/config');
-const { cleanOutput, devicePaths, discoveredDevice, friendlyError, normalize } = require('../lib/dpt');
+const { cleanOutput, deleteDocument, devicePaths, discoveredDevice, friendlyError, normalize } = require('../lib/dpt');
 const { protectCredentials } = require('../lib/credentials');
 
 test('parses shell-style dptrp1 config', () => {
@@ -42,6 +42,27 @@ test('filters Python warnings and accepts only device paths', () => {
 test('distinguishes PDF documents from folders and other files', () => {
   const paths = devicePaths('Document/Books\nDocument/Books/a.pdf\nDocument/Books/notes.txt');
   assert.deepEqual(paths.filter(item => /\.pdf$/i.test(item)), ['Document/Books/a.pdf']);
+});
+
+test('verifies that a requested document was actually deleted', async () => {
+  const calls = [];
+  const execute = async (_config, args) => {
+    calls.push(args);
+    return args[0] === 'list-documents' ? 'Document/Books/stubborn.pdf' : '';
+  };
+  await assert.rejects(
+    deleteDocument({}, 'Document/Books/stubborn.pdf', execute),
+    /设备未能删除所选文档/
+  );
+  assert.deepEqual(calls, [
+    ['--yes', 'delete', 'Document/Books/stubborn.pdf'],
+    ['list-documents']
+  ]);
+});
+
+test('accepts a deletion only after the document disappears', async () => {
+  const execute = async (_config, args) => args[0] === 'list-documents' ? 'Document/Books/other.pdf' : '';
+  await deleteDocument({}, 'Document/Books/deleted.pdf', execute);
 });
 
 test('missing credentials have a pairing-oriented Chinese message', () => {

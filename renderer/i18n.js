@@ -40,7 +40,8 @@
       [/只能上传本地 PDF|请选择 1 到 100 个 PDF/, 'Only 1 to 100 local PDF files can be uploaded.'],
       [/仅支持将 PDF 文档拖到 Finder/, 'Only PDF documents can be dragged to Finder.'],
       [/未能创建拖拽所需的临时文件/, 'The temporary download could not be created.'],
-      [/无法读取 .*config/, 'Could not read ~/.dptrp1/config. Check its permissions or save the settings again.']
+      [/无法读取 .*config/, 'Could not read ~/.dptrp1/config. Check its permissions or save the settings again.'],
+      [/设备未能删除所选文档/, 'Digital Paper could not delete the selected document. It may be a damaged entry left by a failed upload; restart the device and try again.']
     ];
     return rules.find(([pattern])=>pattern.test(message))?.[1] || message;
   };

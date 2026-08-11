@@ -66,4 +66,4 @@ App 启动时优先通过 Bonjour/mDNS 自动发现设备并保存变化后的 I
 
 感谢 [janten/dpt-rp1-py](https://github.com/janten/dpt-rp1-py) 与 [Electron](https://www.electronjs.org/)。发行版第三方许可证位于 App 的 `Contents/Resources/dptrp1/THIRD_PARTY_LICENSES/`。
 
-本项目采用 [MIT License](LICENSE)。Sony 和 Digital Paper 是各自权利人的商标。本项目不是 Sony 官方产品，与 Sony 无关联或背书。
+本项目及 `assets/` 中的原创应用图标均以 [MIT License](LICENSE) 发布。该图标未使用 Sony 标志或 Sony 专有美术资源。Sony 和 Digital Paper 是各自权利人的商标。本项目不是 Sony 官方产品，与 Sony 无关联或背书。

@@ -6,7 +6,7 @@ TOOLS="$ROOT/.bundled-tools"
 VENV="$TOOLS/venv"
 OUTPUT="$TOOLS/dptrp1"
 STAMP="$TOOLS/version"
-EXPECTED="dpt-rp1-py@9dda9d9a16c20477bd19374866e2095705765f96-pyinstaller@6.21.0-setuptools@80.10.2-licenses-v2"
+EXPECTED="dpt-rp1-py@9dda9d9a16c20477bd19374866e2095705765f96-pyinstaller@6.21.0-setuptools@80.10.2-licenses-v3-id-delete"
 
 if [[ -x "$OUTPUT/dptrp1" && -f "$STAMP" && "$(<"$STAMP")" == "$EXPECTED" ]]; then
   echo "$OUTPUT"
