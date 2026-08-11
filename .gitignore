@@ -11,5 +11,6 @@ dist/
 .env.*
 coverage/
 *.png
+!assets/*.png
 *.jpg
 *.jpeg

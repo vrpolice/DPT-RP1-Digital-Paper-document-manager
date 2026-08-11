@@ -8,6 +8,7 @@ STAGE="$ROOT/.package-stage"
 BUNDLED_DPTRP1="$ROOT/.bundled-tools/dptrp1"
 
 [[ -d "$RUNTIME" ]] || { echo "Electron runtime missing; run npm install" >&2; exit 1; }
+[[ -f "$ROOT/assets/app-icon.icns" ]] || { echo "Application icon missing: assets/app-icon.icns" >&2; exit 1; }
 [[ "$(uname -m)" == "arm64" ]] || { echo "This build script currently targets Apple Silicon (arm64)." >&2; exit 1; }
 "$ROOT/scripts/build-bundled-dptrp1.sh" >/dev/null
 [[ -x "$BUNDLED_DPTRP1/dptrp1" ]] || { echo "Bundled dptrp1 build failed." >&2; exit 1; }
@@ -21,9 +22,11 @@ cp "$ROOT/renderer/"* "$STAGE/renderer/"
 rm -f "$OUT/Contents/Resources/default_app.asar"
 "$ROOT/node_modules/.bin/asar" pack "$STAGE" "$OUT/Contents/Resources/app.asar"
 cp -R "$BUNDLED_DPTRP1" "$OUT/Contents/Resources/dptrp1"
+cp "$ROOT/assets/app-icon.icns" "$OUT/Contents/Resources/app-icon.icns"
 /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier local.dpt.digital-paper-manager" "$OUT/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleName Digital Paper Manager" "$OUT/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Digital Paper Manager" "$OUT/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Set :CFBundleIconFile app-icon.icns" "$OUT/Contents/Info.plist"
 /usr/bin/codesign --force --deep --sign - "$OUT"
 rm -rf "$STAGE"
 test -f "$OUT/Contents/Resources/app.asar"

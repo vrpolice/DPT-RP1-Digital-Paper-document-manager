@@ -1,5 +1,7 @@
 # Digital Paper Manager
 
+<p align="center"><img src="assets/app-icon.png" width="160" alt="Digital Paper Manager app icon"></p>
+
 English | [简体中文](README.zh-CN.md)
 
 Digital Paper Manager is an open-source macOS document manager for the Sony DPT-RP1. It is built with Electron and communicates with the device through a bundled, self-contained `dptrp1` CLI built from [`janten/dpt-rp1-py`](https://github.com/janten/dpt-rp1-py).

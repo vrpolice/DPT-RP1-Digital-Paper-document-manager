@@ -1,5 +1,7 @@
 # Digital Paper Manager
 
+<p align="center"><img src="assets/app-icon.png" width="160" alt="Digital Paper Manager 应用图标"></p>
+
 [English](README.md) | 简体中文
 
 Digital Paper Manager 是面向 Sony DPT-RP1 的 macOS 文档管理器。应用基于 Electron，并内置由 [`dpt-rp1-py`](https://github.com/janten/dpt-rp1-py) 构建的 `dptrp1` CLI 与设备通信。
