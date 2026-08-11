@@ -7,6 +7,7 @@ const { discover, normalize, run, snapshot } = require('./lib/dpt');
 const { protectCredentials } = require('./lib/credentials');
 const { initialSnapshot } = require('./lib/connect');
 const { validateUploadPaths } = require('./lib/transfers');
+const { filePromiseAddonPath } = require('./lib/runtime-paths');
 
 let window;
 let pairingProcess;
@@ -14,9 +15,7 @@ let filePromiseAddon;
 
 function getFilePromiseAddon() {
   if (!filePromiseAddon) {
-    const addonPath = app.isPackaged
-      ? path.join(process.resourcesPath, 'native', 'file-promise.node')
-      : path.join(__dirname, '.native-build', 'file-promise.node');
+    const addonPath = filePromiseAddonPath(process.resourcesPath, __dirname);
     filePromiseAddon = require(addonPath);
   }
   return filePromiseAddon;
