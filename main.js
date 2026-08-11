@@ -6,9 +6,12 @@ const { loadConfig, saveConfig } = require('./lib/config');
 const { discover, normalize, run, snapshot } = require('./lib/dpt');
 const { protectCredentials } = require('./lib/credentials');
 const { initialSnapshot } = require('./lib/connect');
+const { DragCache } = require('./lib/drag-cache');
+const { validateUploadPaths } = require('./lib/transfers');
 
 let window;
 let pairingProcess;
+let dragCache;
 
 function pairingError(output, fallback) {
   if (/Failed\s*$/m.test(output)) return '未发现电子纸。请重新开启设备 Wi-Fi 后重试；公司网络也可能屏蔽 Bonjour/mDNS。';
@@ -29,7 +32,12 @@ function createWindow() {
 
 }
 
-app.whenReady().then(createWindow);
+app.whenReady().then(() => {
+  dragCache = new DragCache(path.join(app.getPath('temp'), 'digital-paper-manager', 'drag-cache'));
+  dragCache.initialize();
+  createWindow();
+});
+app.on('before-quit', () => dragCache?.cleanupAll());
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 
@@ -105,10 +113,40 @@ ipcMain.handle('document:upload', async (_event, remoteFolder) => {
   return { canceled: false, count: result.filePaths.length };
 });
 
+ipcMain.handle('document:upload-files', async (_event, remoteFolder, paths) => {
+  const files = validateUploadPaths(paths);
+  const config = loadConfig();
+  for (const localPath of files) {
+    await run(config, ['upload', localPath, `${normalize(remoteFolder)}/${path.basename(localPath)}`], 300000);
+  }
+  return { count: files.length };
+});
+
 ipcMain.handle('document:download', async (_event, document) => {
   const result = await dialog.showSaveDialog(window, { defaultPath: document.name, filters: [{ name: 'PDF 文档', extensions: ['pdf'] }] });
   if (result.canceled || !result.filePath) return { canceled: true };
   await run(loadConfig(), ['download', normalize(document.path), result.filePath], 300000);
   shell.showItemInFolder(result.filePath);
   return { canceled: false, path: result.filePath };
+});
+
+ipcMain.handle('document:prepare-drag', async (_event, document) => {
+  if (!document || !/\.pdf$/i.test(document.name || '') || !/\.pdf$/i.test(document.path || '')) throw new Error('仅支持将 PDF 文档拖到 Finder。');
+  const item = dragCache.create(document.name);
+  try {
+    await run(loadConfig(), ['download', normalize(document.path), item.filePath], 300000);
+    dragCache.markReady(item.token);
+    item.icon = await app.getFileIcon(item.filePath, { size: 'normal' });
+    return { token: item.token };
+  } catch (error) {
+    dragCache.discard(item.token);
+    throw error;
+  }
+});
+
+ipcMain.on('document:start-drag', (event, token) => {
+  const item = dragCache?.get(token);
+  if (!item || !fs.existsSync(item.filePath)) return;
+  event.sender.startDrag({ file: item.filePath, icon: item.icon });
+  dragCache.scheduleCleanup(item.token);
 });

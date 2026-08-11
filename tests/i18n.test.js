@@ -17,4 +17,5 @@ test('Chinese interface remains available', () => {
 test('known backend errors are localized for English users', () => {
   i18n.setLocale('en');
   assert.match(i18n.localizeError('缺少设备凭据 deviceid.dat 或 privatekey.dat。'), /credentials are missing/i);
+  assert.match(i18n.localizeError('只能上传本地 PDF 文件。'), /local PDF/i);
 });

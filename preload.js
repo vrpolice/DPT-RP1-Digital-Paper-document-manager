@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld('dpt', {
   getConfig: () => ipcRenderer.invoke('config:get'),
@@ -14,5 +14,9 @@ contextBridge.exposeInMainWorld('dpt', {
   deleteFolder: path => ipcRenderer.invoke('folder:delete', path),
   deleteDocument: path => ipcRenderer.invoke('document:delete', path),
   upload: folder => ipcRenderer.invoke('document:upload', folder),
+  uploadFiles: (folder, paths) => ipcRenderer.invoke('document:upload-files', folder, paths),
+  pathForFile: file => webUtils.getPathForFile(file),
+  prepareDrag: document => ipcRenderer.invoke('document:prepare-drag', document),
+  startDrag: token => ipcRenderer.send('document:start-drag', token),
   download: document => ipcRenderer.invoke('document:download', document)
 });

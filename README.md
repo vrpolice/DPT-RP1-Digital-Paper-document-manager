@@ -14,6 +14,7 @@ Digital Paper Manager is an open-source macOS document manager for the Sony DPT-
 - Guides first-time pairing and uses local `deviceid.dat` and `privatekey.dat` credentials
 - Browses, creates, and deletes device folders
 - Uploads, downloads, and deletes PDF documents
+- Accepts PDFs dragged from Finder into a device folder and supports dragging device PDFs back to Finder through a protected temporary cache
 - Requires confirmation before every delete operation
 - Reads and saves `~/.dptrp1/config`
 - Provides clear guidance for corporate networks, missing credentials, and connection failures
@@ -66,6 +67,8 @@ Corporate Wi-Fi may block mDNS or prevent devices from communicating through cli
 ## Folder and Document Management
 
 After connecting, you can browse folders and upload or download PDFs. Only `.pdf` paths returned by `list-documents` are displayed as documents. Deleting a document or folder always opens a confirmation dialog; deletion on the device is normally irreversible.
+
+PDFs can be dropped from Finder onto the current folder or a folder in the sidebar. To drag a device PDF to Finder, drag it once to prepare a private temporary copy; when the app reports that it is ready, drag the row again to Finder. Failed downloads are removed immediately. Prepared files are removed after dragging, when the app exits, or during stale-cache cleanup on the next launch. Finder copies and device originals are never removed by cache cleanup.
 
 ## Privacy
 
