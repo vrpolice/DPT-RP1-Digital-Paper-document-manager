@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { defaultConfig, loadConfig, parseConfig } = require('../lib/config');
-const { cleanOutput, deleteDocument, devicePaths, discoveredDevice, friendlyError, normalize } = require('../lib/dpt');
+const { cleanOutput, deleteDocument, devicePaths, discoveredDevice, folderRenameTarget, friendlyError, normalize, renameFolder } = require('../lib/dpt');
 const { protectCredentials } = require('../lib/credentials');
 
 test('parses shell-style dptrp1 config', () => {
@@ -26,6 +26,35 @@ test('normalizes remote paths', () => {
   assert.equal(normalize('/Books/Test/'), 'Document/Books/Test');
   assert.equal(normalize('Document/Books'), 'Document/Books');
   assert.equal(normalize(''), '');
+});
+
+test('validates folder rename targets', () => {
+  assert.equal(folderRenameTarget('/Books', ' Research '), 'Document/Research');
+  assert.throws(() => folderRenameTarget('Document', 'Archive'), /根文件夹不能重命名/);
+  assert.throws(() => folderRenameTarget('Document/Books', '../Archive'), /不能包含斜杠/);
+  assert.throws(() => folderRenameTarget('Document/Books', ''), /不能为空/);
+});
+
+test('renames a folder and verifies the refreshed device list', async () => {
+  const calls = [];
+  let listings = 0;
+  const execute = async (_config, args) => {
+    calls.push(args);
+    if (args[0] !== 'list-folders') return '';
+    listings += 1;
+    return listings === 1 ? 'Document/Books/' : 'Document/Research/';
+  };
+  assert.equal(await renameFolder({}, 'Document/Books', 'Research', execute), 'Document/Research');
+  assert.deepEqual(calls, [
+    ['list-folders'],
+    ['rename-folder', 'Document/Books', 'Document/Research'],
+    ['list-folders']
+  ]);
+});
+
+test('does not rename a folder over an existing sibling', async () => {
+  const execute = async () => 'Document/Books/\nDocument/Research/';
+  await assert.rejects(renameFolder({}, 'Document/Books', 'Research', execute), /已存在同名文件夹/);
 });
 
 test('parses safe auto-discovery output', () => {
@@ -95,4 +124,23 @@ test('packaged first run selects the bundled dptrp1 executable', () => {
   const resources = path.join(os.tmpdir(), 'Example.app', 'Contents', 'Resources');
   const cfg = defaultConfig('/tmp/example-home', resources);
   assert.equal(cfg.executable, path.join(resources, 'dptrp1', 'dptrp1'));
+});
+
+test('installed app prefers its bundled CLI over a saved external CLI', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dpt-packaged-config-'));
+  const resources = path.join(dir, 'Example.app', 'Contents', 'Resources');
+  const executable = path.join(resources, 'dptrp1', 'dptrp1');
+  const config = path.join(dir, 'config');
+  fs.mkdirSync(path.dirname(executable), { recursive: true });
+  fs.writeFileSync(executable, 'bundled');
+  fs.writeFileSync(config, 'DPTRP1_BIN="/opt/old/dptrp1"\n');
+  const descriptor = Object.getOwnPropertyDescriptor(process, 'resourcesPath');
+  Object.defineProperty(process, 'resourcesPath', { configurable: true, value: resources });
+  try {
+    assert.equal(loadConfig(config).executable, executable);
+  } finally {
+    if (descriptor) Object.defineProperty(process, 'resourcesPath', descriptor);
+    else delete process.resourcesPath;
+    fs.rmSync(dir, { recursive: true });
+  }
 });

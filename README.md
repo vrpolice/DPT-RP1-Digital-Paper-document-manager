@@ -68,7 +68,7 @@ Corporate Wi-Fi may block mDNS or prevent devices from communicating through cli
 
 ## Folder and Document Management
 
-After connecting, you can browse folders and upload or download PDFs. Only `.pdf` paths returned by `list-documents` are displayed as documents. Deleting a document or folder always opens a confirmation dialog; deletion on the device is normally irreversible.
+After connecting, you can browse folders and upload or download PDFs. Right-click any folder except the `Document` root and choose **Rename** to change its name. Rename validates the new name, prevents sibling-name collisions, and verifies the result with the device. Only `.pdf` paths returned by `list-documents` are displayed as documents. Deleting a document or folder always opens a confirmation dialog; deletion on the device is normally irreversible.
 
 PDFs can be dropped from Finder onto the current folder or a folder in the sidebar. Device PDFs can be dragged to Finder in one step: macOS supplies the destination through a native File Promise, and the app downloads directly to that location after the drop. No pre-download cache or second drag is required. Dragging files into the app also remains a single-step upload; the highlighted folder determines the destination.
 

@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('dpt', {
   snapshot: () => ipcRenderer.invoke('library:snapshot'),
   initialSnapshot: () => ipcRenderer.invoke('library:initial-snapshot'),
   createFolder: path => ipcRenderer.invoke('folder:create', path),
+  renameFolder: (path, newName) => ipcRenderer.invoke('folder:rename', path, newName),
   deleteFolder: path => ipcRenderer.invoke('folder:delete', path),
   deleteDocument: path => ipcRenderer.invoke('document:delete', path),
   upload: folder => ipcRenderer.invoke('document:upload', folder),

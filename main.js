@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
 const { loadConfig, saveConfig } = require('./lib/config');
-const { deleteDocument, discover, normalize, run, snapshot } = require('./lib/dpt');
+const { deleteDocument, discover, normalize, renameFolder, run, snapshot } = require('./lib/dpt');
 const { protectCredentials } = require('./lib/credentials');
 const { initialSnapshot } = require('./lib/connect');
 const { validateUploadPaths } = require('./lib/transfers');
@@ -103,6 +103,7 @@ ipcMain.handle('pairing:cancel', () => {
 ipcMain.handle('library:snapshot', () => snapshot(loadConfig()));
 ipcMain.handle('library:initial-snapshot', () => initialSnapshot(loadConfig(), { discover, saveConfig, snapshot }));
 ipcMain.handle('folder:create', async (_event, remotePath) => run(loadConfig(), ['new-folder', normalize(remotePath)]));
+ipcMain.handle('folder:rename', async (_event, remotePath, newName) => renameFolder(loadConfig(), remotePath, newName));
 ipcMain.handle('folder:delete', async (_event, remotePath) => run(loadConfig(), ['--yes', 'delete-folder', normalize(remotePath)]));
 ipcMain.handle('document:delete', async (_event, remotePath) => deleteDocument(loadConfig(), remotePath));
 

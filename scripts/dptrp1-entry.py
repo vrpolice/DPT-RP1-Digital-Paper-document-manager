@@ -1,3 +1,4 @@
+import os
 import unicodedata
 
 from dptrp1.cli import dptrp1 as cli
@@ -34,8 +35,29 @@ def delete_folder_by_listing(device, remote_path):
     device.delete_folder_by_id(entry["entry_id"])
 
 
+def rename_folder_by_listing(device, old_path, new_path):
+    old_path = cli.add_prefix(old_path)
+    new_path = cli.add_prefix(new_path)
+    if old_path == cli.ROOT_FOLDER:
+        raise RuntimeError("The root folder cannot be renamed.")
+    if os.path.dirname(old_path) != os.path.dirname(new_path):
+        raise RuntimeError("Folder rename cannot move an item to another parent.")
+    folder = _entry_by_path(device, old_path, "folder")
+    parent_path = os.path.dirname(old_path)
+    parent = (
+        device._resolve_object_by_path(parent_path)
+        if parent_path == cli.ROOT_FOLDER
+        else _entry_by_path(device, parent_path, "folder")
+    )
+    device._put_endpoint(
+        f'/folders/{folder["entry_id"]}',
+        data={"folder_name": os.path.basename(new_path), "parent_folder_id": parent["entry_id"]},
+    )
+
+
 cli.commands["delete"] = delete_document_by_listing
 cli.commands["delete-folder"] = delete_folder_by_listing
+cli.commands["rename-folder"] = rename_folder_by_listing
 
 
 if __name__ == "__main__":
