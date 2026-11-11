@@ -14,6 +14,6 @@ NODE_INCLUDE="$NODE_PREFIX/include/node"
 
 mkdir -p "$OUT"
 xcrun clang++ -std=c++17 -arch arm64 -fobjc-arc -bundle -undefined dynamic_lookup \
-  -framework Cocoa -I"$NODE_INCLUDE" "$SOURCE" -o "$OUT/file-promise.node"
+  -framework Cocoa -framework UniformTypeIdentifiers -I"$NODE_INCLUDE" "$SOURCE" -o "$OUT/file-promise.node"
 codesign --force --sign - "$OUT/file-promise.node"
 echo "$OUT/file-promise.node"

@@ -1,5 +1,6 @@
 #include <node_api.h>
 #import <Cocoa/Cocoa.h>
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
 static NSMutableSet *activePromises;
 static dispatch_queue_t downloadQueue;
@@ -104,7 +105,16 @@ static napi_value StartFilePromise(napi_env env, napi_callback_info info) {
 
   NSFilePromiseProvider *provider = [[NSFilePromiseProvider alloc] initWithFileType:@"com.adobe.pdf" delegate:context];
   NSDraggingItem *item = [[NSDraggingItem alloc] initWithPasteboardWriter:provider];
-  NSImage *icon = [[NSWorkspace sharedWorkspace] iconForFileType:@"pdf"];
+  NSWorkspace *workspace = [NSWorkspace sharedWorkspace];
+  NSImage *icon;
+  if (@available(macOS 12.0, *)) {
+    icon = [workspace iconForContentType:UTTypePDF];
+  } else {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    icon = [workspace iconForFileType:@"pdf"];
+#pragma clang diagnostic pop
+  }
   NSWindow *window = view.window;
   NSEvent *event = NSApp.currentEvent;
   if (!event || (event.type != NSEventTypeLeftMouseDown && event.type != NSEventTypeLeftMouseDragged)) {
