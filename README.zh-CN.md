@@ -64,6 +64,10 @@ App 启动时优先通过 Bonjour/mDNS 自动发现设备并保存变化后的 I
 
 `npm test` 使用保留地址 `192.0.2.10` 和虚构序列号 `5000000`，不会连接真实设备。真实设备测试仅应执行自动发现、`list-folders`、`list-documents` 和界面加载。
 
+### iPhone 和 iPad
+
+原生 SwiftUI 实现的 iPhone / iPad 版本位于 [`ios/`](ios/README.md)。它直接用 Swift 实现了电子纸配对与 HTTPS 协议（不内嵌 Electron 或 Python），支持 Bonjour 自动发现、Keychain 凭据存储、首次连接信任（TOFU）证书固定、文件夹与 PDF 管理、Quick Look 预览、从微信等其他 App 选择目标文件夹上传 PDF，以及中英文界面。
+
 感谢 [janten/dpt-rp1-py](https://github.com/janten/dpt-rp1-py) 与 [Electron](https://www.electronjs.org/)。发行版第三方许可证位于 App 的 `Contents/Resources/dptrp1/THIRD_PARTY_LICENSES/`。
 
 本项目及 `assets/` 中的原创应用图标均以 [MIT License](LICENSE) 发布。该图标未使用 Sony 标志或 Sony 专有美术资源。Sony 和 Digital Paper 是各自权利人的商标。本项目不是 Sony 官方产品，与 Sony 无关联或背书。

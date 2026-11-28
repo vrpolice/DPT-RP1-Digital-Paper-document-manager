@@ -89,6 +89,10 @@ Configuration and credentials remain in `~/.dptrp1/`. They are never copied into
 
 Run `npm test`. Tests use the documentation address `192.0.2.10` and fictional serial number `5000000`; they do not connect to a real device. Real-device verification should be limited to automatic discovery, `list-folders`, `list-documents`, and UI loading. Do not upload, delete, or re-pair during automated testing.
 
+### iPhone and iPad
+
+A native SwiftUI implementation for iPhone and iPad is available in [`ios/`](ios/README.md). It implements the Digital Paper pairing and HTTPS protocol directly in Swift (without Electron or Python), with Bonjour discovery, Keychain credential storage, trust-on-first-use certificate pinning, full folder and PDF management, Quick Look preview, "Open in Digital Paper" PDF import with folder selection, and English / Simplified Chinese localization.
+
 ## GitHub Releases
 
 Maintainers can run `npm run release:zip` to create `dist/Digital-Paper-Manager-mac-arm64.zip`, inspect it, and upload it manually to GitHub Releases. `dist/` is ignored, and no build script publishes automatically.
