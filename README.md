@@ -4,40 +4,51 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Digital Paper Manager is an open-source macOS document manager for the Sony DPT-RP1. It is built with Electron and communicates with the device through a bundled, self-contained `dptrp1` CLI built from [`janten/dpt-rp1-py`](https://github.com/janten/dpt-rp1-py).
+Digital Paper Manager is an open-source wireless document manager for the **Sony DPT-RP1** on **macOS** and **iOS (iPhone & iPad)**. Manage folders and transfer PDFs over your local Wi-Fi network without installing Sony's official desktop software.
 
 > This is an independent community project. It is not an official Sony product and is not affiliated with or endorsed by Sony.
 
+## Platforms at a Glance
+
+| | macOS App | iOS App (iPhone & iPad) |
+|---|---|---|
+| **Location** | Repository root | [`ios/`](ios/README.md) |
+| **Stack** | Electron + bundled `dptrp1` CLI ([`janten/dpt-rp1-py`](https://github.com/janten/dpt-rp1-py)) | Native SwiftUI + Swift `DPTCore` (no Electron/Python) |
+| **Requirements** | Apple Silicon Mac (arm64) | iOS 17.0+, Xcode + XcodeGen for source build |
+| **Credentials** | Local `~/.dptrp1/` (`deviceid.dat`, `privatekey.dat`) | iOS Keychain (this-device-only) + TOFU TLS cert pinning |
+| **Platform Highlights** | Finder drag-in upload & native File Promise one-step drag-out download | Quick Look PDF preview/share, import PDFs from WeChat/Files with destination folder picker |
+
 ## Features
 
-- Discovers DPT-RP1 devices through Bonjour/mDNS at startup and saves changed IP addresses
-- Supports manual IP addresses and serial-assisted discovery
-- English and Simplified Chinese UI; follows the macOS language on first launch and can be changed in Settings
-- Guides first-time pairing and uses local `deviceid.dat` and `privatekey.dat` credentials
-- Browses, creates, and deletes device folders
-- Uploads, downloads, and deletes PDF documents
-- Accepts PDFs dragged from Finder into a device folder and uses native macOS File Promises for one-step drag-out downloads
-- Requires confirmation before every delete operation
-- Reads and saves `~/.dptrp1/config`
-- Provides clear guidance for corporate networks, missing credentials, and connection failures
+### Shared Across macOS & iOS
+- **Automatic discovery**: Discovers DPT-RP1 devices via Bonjour/mDNS and saves updated IP addresses, with manual IP fallback
+- **Built-in pairing**: Guides first-time Wi-Fi pairing with PIN verification
+- **Full folder & PDF management**: Browse, create, rename, and delete folders; upload, download, and delete PDF documents
+- **Delete safety**: Requires confirmation before every delete operation
+- **Bilingual UI**: English and Simplified Chinese, following the system language
 
-## Screenshots
+### macOS-Specific
+- Self-contained release app with a bundled `dpt-rp1-py` runtime (no separate Python or pipx required; an external `dptrp1` path can still be set in Settings)
+- Drag PDFs from Finder directly into a folder to upload, and drag PDFs out to Finder in one step via native macOS File Promises
+- Serial-assisted discovery and automatic backup/restore of `~/.dptrp1/` credentials on re-pairing
 
-Screenshots will be added to a future release. QA screenshots that might expose device or document information are intentionally excluded from the repository.
+### iOS-Specific (iPhone & iPad)
+- Pure Swift implementation of the Digital Paper pairing (DH/PBKDF2/HMAC/AES/RSA-2048) and HTTPS REST protocol (`DPTCore`)
+- Tap any PDF to download and open in **Quick Look** (with system share/save to Files)
+- **Open in Digital Paper**: Send PDFs from WeChat, Files, or other apps directly to Digital Paper and choose any destination folder
+- **Import Mac credentials**: Optionally import `deviceid.dat` and `privatekey.dat` from `~/.dptrp1/` via the Files app
 
-## Requirements and Supported Devices
+> Only the Sony DPT-RP1 has been verified; other Digital Paper / Quaderno models are untested.
 
-- Apple Silicon Mac (the current build targets arm64)
-- Sony DPT-RP1; other Digital Paper models have not been verified
-- No separate Python, pipx, background service, or helper script is required for the release build
+---
 
-The release app bundles a pinned `dpt-rp1-py` revision, a Python runtime, and the required Python packages. An external `dptrp1` path can still be selected in Settings as an advanced override. Sony firmware is not included.
+## macOS App
 
-## Installation and Gatekeeper
+### Installation and Gatekeeper
 
-Download the ZIP from GitHub Releases, extract it, and move **Digital Paper Manager.app** to Applications. The local build uses an ad-hoc signature and is **not notarized by Apple**. On first launch, you may need to Control-click the app in Finder and choose **Open**.
+Download the ZIP from GitHub Releases, extract it, and move **Digital Paper Manager.app** to Applications. The release build uses an ad-hoc signature and is **not notarized by Apple**. On first launch, Control-click the app in Finder and choose **Open**.
 
-## Building from Source
+### Building from Source
 
 ```bash
 npm install
@@ -45,60 +56,93 @@ npm test
 npm run build:mac
 ```
 
-Source builds also require Python 3, Xcode Command Line Tools, Node N-API headers, and network access. Python builds the pinned CLI runtime, while Objective-C++ builds the native macOS File Promise component. These are build-time dependencies only; the target Mac does not need them. Build caches are stored in ignored build directories.
+Source builds require Node.js/npm, Python 3, Xcode Command Line Tools, Node N-API headers, and network access (build-time only; the target Mac does not need them). The app is written to `dist/Digital Paper Manager.app`.
 
-The app is written to `dist/Digital Paper Manager.app`. Application code is stored in `app.asar`, while the standalone CLI is placed in the app Resources directory. Run `npm run release:zip` to create a local arm64 release ZIP; the command never uploads or publishes anything.
+Run `npm run release:zip` to create `dist/Digital-Paper-Manager-mac-arm64.zip` locally for manual upload to GitHub Releases. No build script publishes automatically.
 
-## First Connection and Pairing
+---
 
-The app starts normally even when no configuration exists. At startup it first attempts Bonjour/mDNS discovery using the saved serial number, saves the discovered address, and then synchronizes the library. If mDNS is unavailable, it falls back to the saved manual address.
+## iOS App (iPhone & iPad)
 
-To pair a new device:
+See [`ios/README.md`](ios/README.md) for full details.
 
-1. Connect the Mac and Digital Paper to the same network.
-2. Turn Wi-Fi off and on again on the device. The discovery window is usually available for only a few minutes.
-3. Open **Settings**, use **Find Device**, or enter the current device IP manually.
-4. Choose **Pair New Device** and enter the code shown on the device.
+### Prerequisites
+- Full **Xcode** (iOS 17.0+ SDK)
+- **XcodeGen** (`brew install xcodegen`)
+- An Apple ID (a free Personal Team works for local installation on your own iPhone/iPad; a paid Apple Developer account is required for TestFlight / App Store distribution)
 
-A pairing code cannot be used to reverse-lookup the device IP. Existing valid credentials do not require pairing again. Before re-pairing, the app backs up existing credentials; if pairing fails, the original files are restored.
+### Build and Run on Device
 
-## Corporate Network Limitations
+```bash
+cd ios
+xcodegen generate
+open DigitalPaperManager.xcodeproj
+```
 
-Corporate Wi-Fi may block mDNS or prevent devices from communicating through client isolation. Enter the device IP manually when discovery fails. If the IP is still unreachable, ask the network administrator to allow device-to-device traffic.
+1. In Xcode, select the **DigitalPaperManager** target → **Signing & Capabilities** → choose your Team. If `com.vrpolice.digital-paper-manager` is unavailable for your account, change the Bundle Identifier.
+2. Connect your iPhone/iPad, enable **Settings → Privacy & Security → Developer Mode**, and press **⌘R**.
+3. On first launch, trust your developer certificate under **Settings → General → VPN & Device Management**, and allow **Local Network** access when prompted.
 
-## Folder and Document Management
+> `ios/DigitalPaperManager.xcodeproj` is ignored by git so personal signing settings (such as your Apple Team ID) are never committed.
 
-After connecting, you can browse folders and upload or download PDFs. Right-click any folder except the `Document` root and choose **Rename** to change its name. Rename validates the new name, prevents sibling-name collisions, and verifies the result with the device. Only `.pdf` paths returned by `list-documents` are displayed as documents. Deleting a document or folder always opens a confirmation dialog; deletion on the device is normally irreversible.
+### Sending PDFs from WeChat or Other Apps
+Open a PDF in WeChat → tap **`...`** → **Open in Other App** → scroll right (or tap **More**) and choose **Digital Paper**. The app opens a destination folder picker showing all folders on your Digital Paper so you can upload directly to the folder you want.
 
-PDFs can be dropped from Finder onto the current folder or a folder in the sidebar. Device PDFs can be dragged to Finder in one step: macOS supplies the destination through a native File Promise, and the app downloads directly to that location after the drop. No pre-download cache or second drag is required. Dragging files into the app also remains a single-step upload; the highlighted folder determines the destination.
+---
 
-## Privacy
+## Connection, Pairing, and Network
 
-Configuration and credentials remain in `~/.dptrp1/`. They are never copied into the application or repository. This project does not include user credentials, device keys, device document listings, Sony firmware, or proprietary Sony resources. Do not attach `*.dat` files, configuration contents, logs, or screenshots containing device information to public issues.
+### First-Time Pairing
+1. Connect your Mac or iPhone and the Digital Paper to the same Wi-Fi network.
+2. Turn Wi-Fi off and on again on the Digital Paper (the discovery/pairing window is usually open for only a few minutes).
+3. Open **Settings**, search the local network (or enter the device IP manually), and start pairing.
+4. Enter the PIN displayed on the Digital Paper screen.
+
+### Using Both Mac and iPhone Together
+Some DPT-RP1 firmware versions allow multiple paired clients, while others may overwrite an older pairing. If pairing one device causes the other to fail authentication, share the same credentials: copy `deviceid.dat` and `privatekey.dat` from `~/.dptrp1/` on your Mac to the Files app (e.g. iCloud Drive), then use **Settings → Import Credentials from Mac** in the iOS app.
+
+### Corporate Network Limitations
+Corporate Wi-Fi often blocks mDNS or enables client isolation. Enter the device IP manually when discovery fails; if the IP is still unreachable, ask your network administrator to allow device-to-device traffic.
+
+---
+
+## Privacy and Security
+
+- **Local-only**: All file transfers and device communications stay on your local Wi-Fi network. Neither app contains analytics, tracking, ads, or remote servers.
+- **Credential storage**:
+  - macOS stores config and credentials in `~/.dptrp1/`.
+  - iOS stores credentials in the Keychain (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`) and pins the device's TLS certificate on first successful connection (TOFU).
+- **No private data in repo**: Never attach `*.dat` files, configuration files, logs, or screenshots containing device information to public issues.
+
+---
 
 ## Troubleshooting
 
-- **Device not found:** Turn device Wi-Fi off and on, retry promptly, or enter its current IP manually.
-- **Missing credentials:** Open Settings and choose **Pair New Device**.
-- **Authentication failed:** Confirm that `deviceid.dat` and `privatekey.dat` came from the same successful pairing.
-- **Bundled dptrp1 missing:** Reinstall the complete app. Development mode can use an external absolute path.
-- **Corporate network:** Check mDNS blocking and client-isolation policies.
-- **Gatekeeper prevents launch:** Follow the Control-click → Open procedure above.
+- **Device not found**: Toggle Wi-Fi off and on on the Digital Paper, retry promptly, or enter its IP manually.
+- **Authentication failed**: Ensure `deviceid.dat` and `privatekey.dat` come from the same pairing, or pair again.
+- **iOS certificate mismatch warning**: If you replaced or reset the Digital Paper, choose **Forget This Device** in Settings and pair again.
+- **Corporate network**: Check mDNS blocking and client isolation.
+- **macOS Gatekeeper blocks launch**: Control-click the app in Finder and choose **Open**.
+
+---
 
 ## Development and Testing
 
-Run `npm test`. Tests use the documentation address `192.0.2.10` and fictional serial number `5000000`; they do not connect to a real device. Real-device verification should be limited to automatic discovery, `list-folders`, `list-documents`, and UI loading. Do not upload, delete, or re-pair during automated testing.
+- **macOS tests**:
+  ```bash
+  npm test
+  ```
+  Uses documentation address `192.0.2.10` and fictional serial `5000000`; does not contact a real device.
+- **iOS core checks** (DH key exchange, PBKDF2, HMAC, AES key wrap, RSA PEM signing, response decoding):
+  ```bash
+  cd ios/DPTCore
+  swift run DPTCoreChecks
+  ```
 
-### iPhone and iPad
-
-A native SwiftUI implementation for iPhone and iPad is available in [`ios/`](ios/README.md). It implements the Digital Paper pairing and HTTPS protocol directly in Swift (without Electron or Python), with Bonjour discovery, Keychain credential storage, trust-on-first-use certificate pinning, full folder and PDF management, Quick Look preview, "Open in Digital Paper" PDF import with folder selection, and English / Simplified Chinese localization.
-
-## GitHub Releases
-
-Maintainers can run `npm run release:zip` to create `dist/Digital-Paper-Manager-mac-arm64.zip`, inspect it, and upload it manually to GitHub Releases. `dist/` is ignored, and no build script publishes automatically.
+---
 
 ## Acknowledgements and License
 
-Thanks to [janten/dpt-rp1-py](https://github.com/janten/dpt-rp1-py) and [Electron](https://www.electronjs.org/). This project invokes `dptrp1` as a separate CLI process and does not claim authorship or ownership of upstream code. Third-party licenses bundled with the release are located at `Contents/Resources/dptrp1/THIRD_PARTY_LICENSES/`.
+Thanks to [janten/dpt-rp1-py](https://github.com/janten/dpt-rp1-py) and [Electron](https://www.electronjs.org/). The macOS app invokes `dptrp1` as a separate CLI process and bundles third-party licenses at `Contents/Resources/dptrp1/THIRD_PARTY_LICENSES/`. The iOS app implements the protocol independently in Swift.
 
 This project, including the original application icon in `assets/`, is distributed under the [MIT License](LICENSE). Sony and Digital Paper are trademarks of their respective owners. The icon does not use Sony logos or proprietary Sony artwork. This project contains no official Sony firmware or proprietary Sony resources and is not an official Sony product.

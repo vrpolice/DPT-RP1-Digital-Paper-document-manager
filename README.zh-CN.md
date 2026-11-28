@@ -4,30 +4,51 @@
 
 [English](README.md) | 简体中文
 
-Digital Paper Manager 是面向 Sony DPT-RP1 的 macOS 文档管理器。应用基于 Electron，并内置由 [`dpt-rp1-py`](https://github.com/janten/dpt-rp1-py) 构建的 `dptrp1` CLI 与设备通信。
+Digital Paper Manager 是面向 **Sony DPT-RP1** 的开源局域网无线文档管理器，同时提供 **macOS** 与 **iOS（iPhone / iPad）** 两个客户端，无需安装 Sony 官方软件即可在局域网内管理文件夹和无线收发 PDF。
 
-> 本项目是社区开源项目，并非 Sony 官方产品，与 Sony 无关联，也未获得 Sony 的背书。
+> 本项目是独立社区开源项目，并非 Sony 官方产品，与 Sony 无关联，也未获得 Sony 的背书。
 
-## 功能
+## 平台概览
 
-- 启动时通过 Bonjour/mDNS 自动发现 DPT-RP1 并更新变化后的 IP，也可手动输入设备 IP 或序列号辅助发现
-- 中英文界面；首次启动跟随 macOS 语言，并可在设置中切换
-- 引导首次配对，并使用本机 `deviceid.dat` 与 `privatekey.dat` 完成认证
-- 浏览、新建和删除设备文件夹
-- 上传、下载和删除 PDF；所有删除操作均需二次确认
-- 支持从 Finder 拖入 PDF 上传，并通过 macOS 原生 File Promise 一次拖出下载
-- 读取和保存 `~/.dptrp1/config`
-- 针对企业网络、缺少命令或凭据提供清晰提示
+| | macOS 版 | iOS 版（iPhone / iPad） |
+|---|---|---|
+| **源码位置** | 仓库根目录 | [`ios/`](ios/README.md) |
+| **技术栈** | Electron + 内置 `dptrp1` CLI（[`janten/dpt-rp1-py`](https://github.com/janten/dpt-rp1-py)） | 原生 SwiftUI + 纯 Swift 协议层 `DPTCore`（不内嵌 Electron/Python） |
+| **系统要求** | Apple Silicon Mac（arm64） | iOS 17.0+，源码构建需 Xcode 与 XcodeGen |
+| **凭据存储** | 本机 `~/.dptrp1/`（`deviceid.dat`、`privatekey.dat`） | iOS Keychain（仅本机）+ 首次连接信任（TOFU）证书固定 |
+| **平台特色** | Finder 拖入上传、macOS 原生 File Promise 一次拖出下载 | Quick Look 预览/分享 PDF、从微信/文件等 App 发送 PDF 并自选目标文件夹 |
 
-## 系统要求与安装
+## 功能特性
 
-- Apple Silicon Mac（arm64）
-- Sony DPT-RP1；其他型号未经验证
-- 发行版无需另外安装 Python、pipx、后台服务或辅助脚本
+### macOS 与 iOS 共同支持
+- **自动发现设备**：通过 Bonjour/mDNS 自动发现 DPT-RP1 并保存变化后的 IP，也支持手动输入 IP
+- **内置配对向导**：引导完成首次 Wi-Fi 配对与 PIN 码校验
+- **完整文件夹与 PDF 管理**：浏览、新建、重命名和删除文件夹；上传、下载和删除 PDF
+- **删除保护**：所有删除操作均需二次确认，防止误删
+- **中英文界面**：默认跟随系统语言
 
-从 GitHub Release 下载 ZIP，解压后将应用移入“应用程序”。应用采用 ad-hoc 签名，**未经 Apple 公证**；首次启动可能需要在 Finder 中按住 Control 点击并选择“打开”。
+### macOS 版特色
+- 发行版自带打包好的 `dpt-rp1-py` 运行环境，无需另外安装 Python、pipx 或后台服务（也可在设置中指定外部 `dptrp1` 路径）
+- 支持从 Finder 一次拖入 PDF 上传，并通过 macOS 原生 File Promise 一次拖出下载到 Finder，无需预下载缓存
+- 支持序列号辅助发现，重新配对前自动备份 `~/.dptrp1/` 凭据，失败时自动恢复
 
-## 从源码构建
+### iOS 版特色（iPhone / iPad）
+- 用纯 Swift 实现电子纸配对（DH / PBKDF2 / HMAC / AES / RSA-2048）与 HTTPS REST 协议（`DPTCore`）
+- 点击任意 PDF 即可下载并用系统 **Quick Look** 预览、转发或存到「文件」
+- **从其他 App 发送 PDF**：在微信、文件等 App 中选择「用其他应用打开 → 电子纸」，可浏览并选择电子纸上的任意目标文件夹上传
+- **导入 Mac 凭据**：支持从「文件」App 直接导入 Mac 上 `~/.dptrp1/` 中的 `deviceid.dat` 和 `privatekey.dat`
+
+> 目前仅在 Sony DPT-RP1 上完成验证，其他 Digital Paper / Quaderno 型号尚未验证。
+
+---
+
+## macOS 版
+
+### 安装与 Gatekeeper 说明
+
+从 GitHub Releases 下载 ZIP，解压后将 **Digital Paper Manager.app** 移入「应用程序」。本地发行版采用 ad-hoc 签名，**未经 Apple 公证**；首次启动时可能需要在 Finder 中按住 Control 点击应用并选择「打开」。
+
+### 从源码构建
 
 ```bash
 npm install
@@ -35,39 +56,93 @@ npm test
 npm run build:mac
 ```
 
-源码构建需要 Node.js/npm、Python 3、Xcode Command Line Tools、Node N-API 头文件和网络连接。Python 用于构建固定版本的 CLI，Objective-C++ 用于构建 macOS 原生 File Promise 组件；目标 Mac 不需要这些构建工具。产物为 `dist/Digital Paper Manager.app`；运行 `npm run release:zip` 可创建本地 ZIP，但不会自动发布。
+源码构建需要 Node.js/npm、Python 3、Xcode Command Line Tools、Node N-API 头文件和网络连接（仅构建时需要，目标 Mac 不需要）。构建产物输出到 `dist/Digital Paper Manager.app`。
 
-## 连接与配对
+运行 `npm run release:zip` 可在本地生成 `dist/Digital-Paper-Manager-mac-arm64.zip` 供手动上传至 GitHub Releases，脚本不会自动发布。
 
-App 启动时优先通过 Bonjour/mDNS 自动发现设备并保存变化后的 IP。自动发现通常只在设备重新开启 Wi-Fi 后的几分钟内有效；失败时会回退到已保存 IP，也可以在“设置”中手动填写地址或序列号。
+---
 
-缺少凭据时选择“配对新设备”，输入设备屏幕显示的配对码。配对码不能反向查询 IP。重新配对前会备份现有凭据，失败时恢复原文件。
+## iOS 版（iPhone / iPad）
 
-企业网络可能屏蔽 mDNS 或启用客户端隔离。此时请手动输入设备 IP；若仍不可达，需要网络管理员允许设备间通信。
+详细说明见 [`ios/README.md`](ios/README.md)。
 
-## 文件管理、隐私与安全
+### 环境准备
+- 完整版 **Xcode**（包含 iOS 17.0+ SDK）
+- **XcodeGen**（`brew install xcodegen`）
+- Apple ID（免费个人账号即可安装到自己的 iPhone/iPad 上使用；如需通过 TestFlight 或 App Store 分发，则需要付费 Apple Developer 账号）
 
-应用支持浏览文件夹、新建/删除文件夹，以及上传、下载和删除 PDF。除 `Document` 根目录外，可右键点击文件夹并选择“重命名”；应用会校验名称、防止同级重名，并在设备端核验结果。所有删除操作都需要二次确认。
+### 生成工程并安装到真机
 
-可将 Finder 中的 PDF 一次拖到当前文件夹或侧栏中的指定文件夹上传。设备 PDF 也可以一次拖到 Finder：macOS 通过原生 File Promise 在放下时提供目标位置，App 随后直接下载到该位置，不需要预下载缓存或第二次拖动。
+```bash
+cd ios
+xcodegen generate
+open DigitalPaperManager.xcodeproj
+```
 
-配置和凭据仅保存在 `~/.dptrp1/`，不会打包进 App 或仓库。本项目不包含用户凭据、设备密钥、设备文档列表、Sony 固件或 Sony 专有资源。
+1. 在 Xcode 中选中 **DigitalPaperManager** target → **Signing & Capabilities** → 选择你的 Team。如果默认 Bundle ID（`com.vrpolice.digital-paper-manager`）被占用，请改为自定义唯一标识。
+2. 用数据线连接 iPhone/iPad，在设备上开启 **设置 → 隐私与安全性 → 开发者模式**，按 **⌘R** 编译运行。
+3. 首次启动前，在设备的 **设置 → 通用 → VPN 与设备管理** 中信任开发者证书；首次连接局域网时弹窗请点 **允许**。
+
+> `ios/DigitalPaperManager.xcodeproj` 已被 `.gitignore` 忽略，你在 Xcode 中配置的个人签名与 Team ID 不会被提交到仓库。
+
+### 从微信等 App 发送 PDF
+在微信里打开 PDF → 点右上角 **`...`** → **用其他应用打开** → 往右滑（或点 **更多**）选择 **电子纸**，App 会弹出目标文件夹列表，选好文件夹点 **上传** 即可。
+
+---
+
+## 连接、配对与网络说明
+
+### 首次配对
+1. 确保 Mac / iPhone 与电子纸连接在同一个 Wi-Fi 局域网下。
+2. 在电子纸上**关闭再重新打开 Wi-Fi**（自动发现与配对窗口通常只开放几分钟）。
+3. 打开 App 的 **设置**，搜索局域网设备（或手动输入设备 IP），启动配对。
+4. 输入电子纸屏幕上显示的 PIN 码即可完成。
+
+### Mac 与 iPhone 同时使用
+部分固件支持多客户端同时配对；如果一端新配对导致另一端认证失败，建议让两端共用同一套凭据：把 Mac 上 `~/.dptrp1/` 里的 `deviceid.dat` 和 `privatekey.dat` 复制到 iCloud 云盘/「文件」App，再在 iOS 版的 **设置 → 从 Mac 导入凭据** 中同时选中这两个文件。
+
+### 企业网络限制
+公司或校园 Wi-Fi 可能屏蔽 mDNS 或开启客户端隔离。自动发现失败时请手动输入设备 IP；若仍无法连接，需要网络管理员允许局域网内设备互访。
+
+---
+
+## 隐私与安全
+
+- **纯本地局域网通信**：所有文件传输与设备交互仅在局域网内进行，不包含任何统计、追踪、广告或远端服务器。
+- **凭据保护**：
+  - macOS 版将配置与凭据仅保存在 `~/.dptrp1/`；
+  - iOS 版将凭据存储在系统 Keychain（`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`），并在首次成功连接时固定设备证书（TOFU）。
+- **切勿公开凭据**：提交 Issue 时请勿附上 `*.dat` 文件、配置内容、日志或包含设备信息的截图。
+
+---
 
 ## 故障排查
 
-- **无法发现设备**：重新开启设备 Wi-Fi 后尽快重试，或手动填写当前 IP。
-- **缺少凭据**：在设置中选择“配对新设备”。
-- **认证失败**：确认 `deviceid.dat` 与 `privatekey.dat` 来自同一次成功配对。
-- **企业网络**：检查 mDNS 和客户端隔离策略。
+- **无法发现设备**：在电子纸上重新开关 Wi-Fi 后尽快重试，或手动填写当前 IP。
+- **认证失败**：确认 `deviceid.dat` 与 `privatekey.dat` 来自同一次成功配对，或重新配对。
+- **iOS 提示证书变化**：如果更换或重置了电子纸，请在设置中点击「忘记此设备」后重新配对。
+- **企业网络连不上**：检查是否屏蔽了 mDNS 或开启了客户端隔离。
+- **macOS Gatekeeper 阻止打开**：在 Finder 中按住 Control 点击应用并选择「打开」。
 
-## 开发、致谢与许可证
+---
 
-`npm test` 使用保留地址 `192.0.2.10` 和虚构序列号 `5000000`，不会连接真实设备。真实设备测试仅应执行自动发现、`list-folders`、`list-documents` 和界面加载。
+## 开发与测试
 
-### iPhone 和 iPad
+- **macOS 测试**：
+  ```bash
+  npm test
+  ```
+  测试使用保留地址 `192.0.2.10` 与虚构序列号 `5000000`，不会连接真实设备。
+- **iOS 协议与加密自检**（DH 密钥交换、PBKDF2、HMAC、AES Key Wrap、RSA PEM 签名、响应解析）：
+  ```bash
+  cd ios/DPTCore
+  swift run DPTCoreChecks
+  ```
 
-原生 SwiftUI 实现的 iPhone / iPad 版本位于 [`ios/`](ios/README.md)。它直接用 Swift 实现了电子纸配对与 HTTPS 协议（不内嵌 Electron 或 Python），支持 Bonjour 自动发现、Keychain 凭据存储、首次连接信任（TOFU）证书固定、文件夹与 PDF 管理、Quick Look 预览、从微信等其他 App 选择目标文件夹上传 PDF，以及中英文界面。
+---
 
-感谢 [janten/dpt-rp1-py](https://github.com/janten/dpt-rp1-py) 与 [Electron](https://www.electronjs.org/)。发行版第三方许可证位于 App 的 `Contents/Resources/dptrp1/THIRD_PARTY_LICENSES/`。
+## 致谢与许可证
 
-本项目及 `assets/` 中的原创应用图标均以 [MIT License](LICENSE) 发布。该图标未使用 Sony 标志或 Sony 专有美术资源。Sony 和 Digital Paper 是各自权利人的商标。本项目不是 Sony 官方产品，与 Sony 无关联或背书。
+感谢 [janten/dpt-rp1-py](https://github.com/janten/dpt-rp1-py) 与 [Electron](https://www.electronjs.org/)。macOS 版以独立进程调用 `dptrp1`，发行版第三方许可证位于 `Contents/Resources/dptrp1/THIRD_PARTY_LICENSES/`；iOS 版使用 Swift 独立实现了通信协议。
+
+本项目及 `assets/` 中的原创应用图标均以 [MIT License](LICENSE) 发布。该图标未使用 Sony 标志或 Sony 专有美术资源。Sony 和 Digital Paper 是各自权利人的商标。本项目不含 Sony 官方固件或专有资源，并非 Sony 官方产品。
