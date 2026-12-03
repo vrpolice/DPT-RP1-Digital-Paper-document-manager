@@ -68,13 +68,17 @@ See [`ios/README.md`](ios/README.md) for full details.
 
 ### Option 1: Install via SideStore / AltStore (No Mac or Xcode Required)
 
-Add this repository's SideStore / AltStore source URL in SideStore (or AltStore) to install and receive updates automatically:
+> **Why not the App Store?** Apple charges **\$99/year** for the Apple Developer Program just to distribute an app on the App Store or TestFlight. For an independent, completely free, open-source community tool with no ads or monetization, paying \$99 every single year just to give software away is unreasonably steep. Until that changes, distributing an unsigned `.ipa` via a SideStore / AltStore source is the cleanest free alternative.
 
-```text
-https://raw.githubusercontent.com/vrpolice/DPT-RP1-Digital-Paper-document-manager/main/sidestore-source.json
-```
+1. Install [SideStore](https://sidestore.io/) (or [AltStore](https://altstore.io/)) on your iPhone/iPad.
+2. Open **SideStore → Sources → `+`** and add this repository's source URL:
+   ```text
+   https://raw.githubusercontent.com/vrpolice/DPT-RP1-Digital-Paper-document-manager/main/sidestore-source.json
+   ```
+3. Find **Digital Paper** in the source and tap **GET** to install. Future updates will appear automatically in SideStore.
+4. With a free Apple ID, sideloaded apps need a quick refresh every 7 days (turn on LocalDevVPN on Wi-Fi and tap Refresh, or set up a weekly iOS Shortcuts automation to do it automatically).
 
-> The `.ipa` distributed via GitHub Releases is **unsigned** and contains no personal Apple ID, certificate, or provisioning profile. SideStore / AltStore signs it locally with your own Apple ID during installation.
+> The `.ipa` distributed via GitHub Releases is **unsigned** and built automatically on GitHub Actions; it contains no personal Apple ID, certificate, or provisioning profile. SideStore / AltStore signs it locally with your own Apple ID during installation.
 
 ### Option 2: Build from Source with Xcode
 

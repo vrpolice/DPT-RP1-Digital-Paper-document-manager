@@ -68,13 +68,17 @@ npm run build:mac
 
 ### 方式一：通过 SideStore / AltStore 源直接安装（无需 Mac 和 Xcode）
 
-在 SideStore（或 AltStore）中添加本仓库的订阅源地址，即可一键安装并在后续自动接收更新：
+> **为什么不上架 App Store？** Apple 开发者计划每年需要 **\$99（约 700 元人民币/年）** 的年费，哪怕只是想免费分享一个零广告、零收费的开源小工具，也必须年年交这笔钱。对于只想“用爱发电”发布免费 App 的独立开发者来说，这个门槛实在太贵了。因此目前选择通过 SideStore / AltStore 开源订阅源免费分发未签名 `.ipa`，既省去高昂年费，也能自动推送更新。
 
-```text
-https://raw.githubusercontent.com/vrpolice/DPT-RP1-Digital-Paper-document-manager/main/sidestore-source.json
-```
+1. 在 iPhone / iPad 上安装 [SideStore](https://sidestore.io/)（或 [AltStore](https://altstore.io/)）。
+2. 打开 **SideStore → Sources → 右上角 `+`**，粘贴本仓库的订阅源地址：
+   ```text
+   https://raw.githubusercontent.com/vrpolice/DPT-RP1-Digital-Paper-document-manager/main/sidestore-source.json
+   ```
+3. 在源中找到 **Digital Paper**，点击安装即可；后续发布新版本时 SideStore 会自动提示更新。
+4. 使用免费 Apple ID 安装的应用需要每 7 天续签一次（连着 Wi-Fi 打开 LocalDevVPN 点一下刷新即可，也可以用 iPhone 自带的「快捷指令 → 自动化」配成每周自动续签）。
 
-> GitHub Releases 中发布的 `.ipa` 为**未签名包**，不含任何个人 Apple ID、证书或描述文件；安装时由 SideStore / AltStore 使用你自己的 Apple ID 在本地签名。
+> GitHub Releases 中发布的 `.ipa` 由 GitHub Actions 自动编译为**未签名包**，不含任何个人 Apple ID、证书或描述文件；安装时由 SideStore / AltStore 使用你自己的 Apple ID 在本地签名。
 
 ### 方式二：使用 Xcode 从源码编译
 
