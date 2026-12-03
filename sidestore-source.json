@@ -19,7 +19,18 @@
       "iconURL": "https://raw.githubusercontent.com/vrpolice/DPT-RP1-Digital-Paper-document-manager/main/assets/app-icon.png",
       "tintColor": "#2563EB",
       "category": "utilities",
-      "versions": [],
+      "versions": [
+        {
+          "version": "0.2.0",
+          "buildVersion": "1",
+          "date": "2026-12-03T05:42:19Z",
+          "localizedDescription": "iOS release of Digital Paper Manager.",
+          "downloadURL": "https://github.com/vrpolice/DPT-RP1-Digital-Paper-document-manager/releases/download/ios-v0.2.0/Digital-Paper-Manager-iOS-0.2.0.ipa",
+          "size": 2983542,
+          "sha256": "f0c8384aa71316e74de6d782619bec5a20d49f4fc6a535c9a0809898b764dd66",
+          "minOSVersion": "17.0"
+        }
+      ],
       "appPermissions": {
         "entitlements": [],
         "privacy": {
