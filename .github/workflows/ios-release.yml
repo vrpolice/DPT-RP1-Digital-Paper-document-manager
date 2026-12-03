@@ -1,0 +1,130 @@
+name: Release iOS IPA & Update SideStore Source
+
+on:
+  push:
+    tags:
+      - "ios-v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version without 'ios-v' prefix (e.g. 0.2.0)"
+        required: true
+      notes:
+        description: "Release notes shown in SideStore"
+        required: false
+        default: "iOS release of Digital Paper Manager."
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Determine version
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ inputs.version }}"
+            TAG="ios-v${VERSION}"
+            NOTES="${{ inputs.notes }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+            VERSION="${TAG#ios-v}"
+            NOTES="Release ${VERSION} of Digital Paper Manager for iOS."
+          fi
+          BUILD_NUMBER="${{ github.run_number }}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "build_number=${BUILD_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "notes=${NOTES}" >> "$GITHUB_OUTPUT"
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build unsigned IPA
+        run: |
+          chmod +x ios/build-ipa.sh
+          ./ios/build-ipa.sh "${{ steps.meta.outputs.version }}" "${{ steps.meta.outputs.build_number }}"
+
+      - name: Compute IPA metadata
+        id: ipa
+        run: |
+          IPA_NAME="Digital-Paper-Manager-iOS-${{ steps.meta.outputs.version }}.ipa"
+          IPA_PATH="dist/${IPA_NAME}"
+          SIZE=$(stat -f%z "$IPA_PATH")
+          SHA256=$(shasum -a 256 "$IPA_PATH" | awk '{print $1}')
+          DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          DOWNLOAD_URL="https://github.com/${{ github.repository }}/releases/download/${{ steps.meta.outputs.tag }}/${IPA_NAME}"
+          echo "name=${IPA_NAME}" >> "$GITHUB_OUTPUT"
+          echo "path=${IPA_PATH}" >> "$GITHUB_OUTPUT"
+          echo "size=${SIZE}" >> "$GITHUB_OUTPUT"
+          echo "sha256=${SHA256}" >> "$GITHUB_OUTPUT"
+          echo "date=${DATE}" >> "$GITHUB_OUTPUT"
+          echo "url=${DOWNLOAD_URL}" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          IPA_PATH="${{ steps.ipa.outputs.path }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$IPA_PATH" --clobber
+          else
+            gh release create "$TAG" "$IPA_PATH" \
+              --title "Digital Paper Manager iOS ${{ steps.meta.outputs.version }}" \
+              --notes "${{ steps.meta.outputs.notes }}"
+          fi
+
+      - name: Update sidestore-source.json
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          BUILD_VERSION: ${{ steps.meta.outputs.build_number }}
+          DATE: ${{ steps.ipa.outputs.date }}
+          DOWNLOAD_URL: ${{ steps.ipa.outputs.url }}
+          SIZE: ${{ steps.ipa.outputs.size }}
+          SHA256: ${{ steps.ipa.outputs.sha256 }}
+          NOTES: ${{ steps.meta.outputs.notes }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+
+          path = "sidestore-source.json"
+          with open(path, "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          entry = {
+              "version": os.environ["VERSION"],
+              "buildVersion": os.environ["BUILD_VERSION"],
+              "date": os.environ["DATE"],
+              "localizedDescription": os.environ["NOTES"],
+              "downloadURL": os.environ["DOWNLOAD_URL"],
+              "size": int(os.environ["SIZE"]),
+              "sha256": os.environ["SHA256"],
+              "minOSVersion": "17.0",
+          }
+
+          versions = [v for v in data["apps"][0].get("versions", []) if v.get("version") != entry["version"]]
+          versions.insert(0, entry)
+          data["apps"][0]["versions"] = versions
+
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+          PY
+
+      - name: Commit and push updated sidestore-source.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sidestore-source.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ios): update SideStore source for v${{ steps.meta.outputs.version }}"
+            git push origin main
+          fi

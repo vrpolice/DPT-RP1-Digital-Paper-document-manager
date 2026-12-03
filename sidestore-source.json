@@ -1,0 +1,32 @@
+{
+  "name": "Digital Paper Manager",
+  "identifier": "com.vrpolice.digital-paper-manager.source",
+  "subtitle": "Wireless document manager for Sony DPT-RP1",
+  "description": "Official SideStore / AltStore source for Digital Paper Manager — an open-source local Wi-Fi document manager for the Sony DPT-RP1.",
+  "iconURL": "https://raw.githubusercontent.com/vrpolice/DPT-RP1-Digital-Paper-document-manager/main/assets/app-icon.png",
+  "website": "https://github.com/vrpolice/DPT-RP1-Digital-Paper-document-manager",
+  "tintColor": "#2563EB",
+  "featuredApps": [
+    "com.vrpolice.digital-paper-manager"
+  ],
+  "apps": [
+    {
+      "name": "Digital Paper",
+      "bundleIdentifier": "com.vrpolice.digital-paper-manager",
+      "developerName": "vrpolice",
+      "subtitle": "Manage Sony DPT-RP1 over local Wi-Fi",
+      "localizedDescription": "Wireless document manager for the Sony DPT-RP1 over local Wi-Fi.\n\n• Built-in Wi-Fi pairing (PIN) or import macOS credentials\n• Automatic Bonjour discovery with manual IP fallback\n• Browse, create, rename, and delete folders\n• Upload PDFs from Files or other apps (such as WeChat) with destination folder selection\n• Download PDFs with Quick Look preview & share\n• Local-only communication, no analytics or tracking\n\nIndependent community project. Not affiliated with or endorsed by Sony.",
+      "iconURL": "https://raw.githubusercontent.com/vrpolice/DPT-RP1-Digital-Paper-document-manager/main/assets/app-icon.png",
+      "tintColor": "#2563EB",
+      "category": "utilities",
+      "versions": [],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSLocalNetworkUsageDescription": "Digital Paper uses your local network to find, pair with, and transfer files to your Digital Paper device."
+        }
+      }
+    }
+  ],
+  "news": []
+}

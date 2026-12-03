@@ -66,12 +66,24 @@ npm run build:mac
 
 详细说明见 [`ios/README.md`](ios/README.md)。
 
-### 环境准备
+### 方式一：通过 SideStore / AltStore 源直接安装（无需 Mac 和 Xcode）
+
+在 SideStore（或 AltStore）中添加本仓库的订阅源地址，即可一键安装并在后续自动接收更新：
+
+```text
+https://raw.githubusercontent.com/vrpolice/DPT-RP1-Digital-Paper-document-manager/main/sidestore-source.json
+```
+
+> GitHub Releases 中发布的 `.ipa` 为**未签名包**，不含任何个人 Apple ID、证书或描述文件；安装时由 SideStore / AltStore 使用你自己的 Apple ID 在本地签名。
+
+### 方式二：使用 Xcode 从源码编译
+
+#### 环境准备
 - 完整版 **Xcode**（包含 iOS 17.0+ SDK）
 - **XcodeGen**（`brew install xcodegen`）
 - Apple ID（免费个人账号即可安装到自己的 iPhone/iPad 上使用；如需通过 TestFlight 或 App Store 分发，则需要付费 Apple Developer 账号）
 
-### 生成工程并安装到真机
+#### 生成工程并安装到真机
 
 ```bash
 cd ios

@@ -66,12 +66,24 @@ Run `npm run release:zip` to create `dist/Digital-Paper-Manager-mac-arm64.zip` l
 
 See [`ios/README.md`](ios/README.md) for full details.
 
-### Prerequisites
+### Option 1: Install via SideStore / AltStore (No Mac or Xcode Required)
+
+Add this repository's SideStore / AltStore source URL in SideStore (or AltStore) to install and receive updates automatically:
+
+```text
+https://raw.githubusercontent.com/vrpolice/DPT-RP1-Digital-Paper-document-manager/main/sidestore-source.json
+```
+
+> The `.ipa` distributed via GitHub Releases is **unsigned** and contains no personal Apple ID, certificate, or provisioning profile. SideStore / AltStore signs it locally with your own Apple ID during installation.
+
+### Option 2: Build from Source with Xcode
+
+#### Prerequisites
 - Full **Xcode** (iOS 17.0+ SDK)
 - **XcodeGen** (`brew install xcodegen`)
 - An Apple ID (a free Personal Team works for local installation on your own iPhone/iPad; a paid Apple Developer account is required for TestFlight / App Store distribution)
 
-### Build and Run on Device
+#### Build and Run on Device
 
 ```bash
 cd ios
