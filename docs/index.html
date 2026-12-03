@@ -101,7 +101,6 @@
         <span>Digital Paper Manager</span>
       </a>
       <div class="nav-actions">
-        <a class="pill" href="https://dpt-paper-manager.netlify.app" target="_blank" rel="noopener">Netlify Mirror</a>
         <a class="pill" href="https://github.com/vrpolice/DPT-RP1-Digital-Paper-document-manager" target="_blank" rel="noopener">GitHub</a>
         <button class="pill" id="langToggle" type="button">English</button>
       </div>
@@ -129,19 +128,19 @@
         <p class="card-desc" data-lang="zh">原生 SwiftUI 实现，支持内置配对、导入 Mac 凭据、Quick Look 预览，以及从微信/文件等 App 直接选文件夹上传 PDF。需要 iOS 17.0+。</p>
         <p class="card-desc" data-lang="en">Native SwiftUI app with built-in Wi-Fi pairing, Mac credential import, Quick Look preview, and "Open in Digital Paper" with folder selection. Requires iOS 17.0+.</p>
         <div class="btn-row">
-          <a class="btn" href="sidestore://source?url=https%3A%2F%2Fdpt-paper-manager.netlify.app%2Fsidestore-source.json" data-lang="zh">添加到 SideStore</a>
-          <a class="btn" href="sidestore://source?url=https%3A%2F%2Fdpt-paper-manager.netlify.app%2Fsidestore-source.json" data-lang="en">Add to SideStore</a>
-          <a class="btn secondary" href="altstore://source?url=https%3A%2F%2Fdpt-paper-manager.netlify.app%2Fsidestore-source.json" data-lang="zh">添加到 AltStore</a>
-          <a class="btn secondary" href="altstore://source?url=https%3A%2F%2Fdpt-paper-manager.netlify.app%2Fsidestore-source.json" data-lang="en">Add to AltStore</a>
-          <a class="btn secondary" id="iosIpaLinkZh" href="https://dpt-paper-manager.netlify.app/releases/Digital-Paper-Manager-iOS-0.2.1.ipa" data-lang="zh">直接下载 .ipa</a>
-          <a class="btn secondary" id="iosIpaLinkEn" href="https://dpt-paper-manager.netlify.app/releases/Digital-Paper-Manager-iOS-0.2.1.ipa" data-lang="en">Download .ipa</a>
+          <a class="btn" href="sidestore://source?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvrpolice%2FDPT-RP1-Digital-Paper-document-manager%2Fmain%2Fsidestore-source.json" data-lang="zh">添加到 SideStore</a>
+          <a class="btn" href="sidestore://source?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvrpolice%2FDPT-RP1-Digital-Paper-document-manager%2Fmain%2Fsidestore-source.json" data-lang="en">Add to SideStore</a>
+          <a class="btn secondary" href="altstore://source?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvrpolice%2FDPT-RP1-Digital-Paper-document-manager%2Fmain%2Fsidestore-source.json" data-lang="zh">添加到 AltStore</a>
+          <a class="btn secondary" href="altstore://source?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvrpolice%2FDPT-RP1-Digital-Paper-document-manager%2Fmain%2Fsidestore-source.json" data-lang="en">Add to AltStore</a>
+          <a class="btn secondary" id="iosIpaLinkZh" href="https://github.com/vrpolice/DPT-RP1-Digital-Paper-document-manager/releases/download/ios-v0.2.1/Digital-Paper-Manager-iOS-0.2.1.ipa" data-lang="zh">直接下载 .ipa</a>
+          <a class="btn secondary" id="iosIpaLinkEn" href="https://github.com/vrpolice/DPT-RP1-Digital-Paper-document-manager/releases/download/ios-v0.2.1/Digital-Paper-Manager-iOS-0.2.1.ipa" data-lang="en">Download .ipa</a>
         </div>
         <div class="source-box">
-          <span class="source-url" id="sourceUrl">https://dpt-paper-manager.netlify.app/sidestore-source.json</span>
+          <span class="source-url" id="sourceUrl">https://raw.githubusercontent.com/vrpolice/DPT-RP1-Digital-Paper-document-manager/main/sidestore-source.json</span>
           <button class="copy-btn" id="copyBtn" type="button" data-zh="复制源地址" data-en="Copy URL">复制源地址</button>
         </div>
-        <p class="note" data-lang="zh">默认使用 Netlify CDN 订阅源（国内可直连）；也可在 SideStore 中使用 GitHub Raw 备用源：<code>https://raw.githubusercontent.com/vrpolice/DPT-RP1-Digital-Paper-document-manager/main/sidestore-source.json</code></p>
-        <p class="note" data-lang="en">Uses the Netlify CDN source by default for fast downloads. GitHub Raw fallback: <code>https://raw.githubusercontent.com/vrpolice/DPT-RP1-Digital-Paper-document-manager/main/sidestore-source.json</code></p>
+        <p class="note" data-lang="zh">由 GitHub Actions 自动编译为未签名 .ipa 并托管在 GitHub Releases；SideStore 会用你自己的 Apple ID 在本地签名并自动接收更新。</p>
+        <p class="note" data-lang="en">Unsigned .ipa built automatically by GitHub Actions and hosted on GitHub Releases. SideStore signs it locally with your own Apple ID and delivers future updates automatically.</p>
       </article>
 
       <article class="card">
