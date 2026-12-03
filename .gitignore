@@ -1,5 +1,6 @@
 node_modules/
 dist/
+netlify-dist/
 .package-stage/
 .bundled-tools/
 .native-build/
