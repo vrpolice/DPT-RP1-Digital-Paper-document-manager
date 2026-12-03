@@ -110,9 +110,15 @@ jobs:
               "minOSVersion": "17.0",
           }
 
-          versions = [v for v in data["apps"][0].get("versions", []) if v.get("version") != entry["version"]]
+          app = data["apps"][0]
+          versions = [v for v in app.get("versions", []) if v.get("version") != entry["version"]]
           versions.insert(0, entry)
-          data["apps"][0]["versions"] = versions
+          app["versions"] = versions
+          app["version"] = entry["version"]
+          app["versionDate"] = entry["date"]
+          app["versionDescription"] = entry["localizedDescription"]
+          app["downloadURL"] = entry["downloadURL"]
+          app["size"] = entry["size"]
 
           with open(path, "w", encoding="utf-8") as f:
               json.dump(data, f, indent=2, ensure_ascii=False)
