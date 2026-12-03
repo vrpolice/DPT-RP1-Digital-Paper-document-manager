@@ -21,6 +21,7 @@ ios/DPTCore/.swift-cache/
 ios/DPTCore/.swiftpm/
 *.png
 !assets/*.png
+!docs/*.png
 !ios/App/Assets.xcassets/**/*.png
 *.jpg
 *.jpeg
