@@ -127,6 +127,8 @@ def main() -> None:
     with open(ROOT / "sidestore-source.json", "r", encoding="utf-8") as f:
         source = json.load(f)
 
+    source["name"] = "Digital Paper Manager (Netlify)"
+    source["identifier"] = "com.vrpolice.digital-paper-manager.netlify"
     source["iconURL"] = icon_url
     latest_version = None
 
