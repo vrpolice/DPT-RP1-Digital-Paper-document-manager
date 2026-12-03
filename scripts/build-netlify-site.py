@@ -120,7 +120,7 @@ def main() -> None:
         shutil.rmtree(OUT)
     RELEASES_OUT.mkdir(parents=True, exist_ok=True)
 
-    icon_src = ROOT / "assets" / "app-icon.png"
+    icon_src = ROOT / "ios" / "App" / "Assets.xcassets" / "AppIcon.appiconset" / "AppIcon.png"
     shutil.copy2(icon_src, OUT / "app-icon.png")
     icon_url = f"{site_url}/app-icon.png"
 
