@@ -11,6 +11,9 @@ netlify-dist/
 .dptrp1/
 .env
 .env.*
+!mcp/.env.example
+__pycache__/
+*.pyc
 coverage/
 ios/DerivedData/
 ios/DigitalPaperManager.xcodeproj/

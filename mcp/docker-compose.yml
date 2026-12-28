@@ -1,0 +1,31 @@
+services:
+  dpt-rp1-mcp:
+    # 直接使用 GitHub Actions 自动构建发布的预构建镜像（支持 linux/arm64 与 linux/amd64）；
+    # 如需本地自行构建，运行：docker compose up -d --build
+    image: ghcr.io/vrpolice/dpt-rp1-mcp:latest
+    build: .
+    container_name: dpt-rp1-mcp
+    restart: unless-stopped
+    ports:
+      # 默认仅绑定本机回环地址，安全给本机 AI 客户端（如 Hermes / Claude / Cursor）使用。
+      # 如需局域网 / Tailscale 其他机器访问，将 MCP_BIND_ADDR 改为 0.0.0.0 并务必设置 MCP_AUTH_TOKEN。
+      - "${MCP_BIND_ADDR:-127.0.0.1}:${MCP_PORT:-18765}:8765"
+    environment:
+      # 建议在 .env 中设置固定局域网 IP；留空则自动读取 ~/.dptrp1/config 中的 DPT_ADDR
+      DPT_ADDR: ${DPT_ADDR:-}
+      DPT_SERIAL: ${DPT_SERIAL:-}
+      DPT_CONFIG_DIR: /data/dptrp1
+      UPLOADS_DIR: /data/uploads
+      DOWNLOADS_DIR: /data/downloads
+      # 传入宿主机路径，让 AI 客户端直接传宿主机路径（如 /Users/you/Downloads/a.pdf）也能自动映射
+      HOST_UPLOADS_DIR: ${HOST_UPLOADS_DIR:-${HOME}/Downloads}
+      HOST_DOWNLOADS_DIR: ${HOST_DOWNLOADS_DIR:-${HOME}/Downloads/DPT-RP1}
+      MAX_PDF_MB: ${MAX_PDF_MB:-200}
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN:-}
+    volumes:
+      # 复用 Digital Paper Manager 现有的配对凭据与配置（deviceid.dat / privatekey.dat / config）
+      - ${DPT_CONFIG_DIR:-~/.dptrp1}:/data/dptrp1:ro
+      # 允许上传的本地目录（只读挂载）
+      - ${HOST_UPLOADS_DIR:-~/Downloads}:/data/uploads:ro
+      # 从电子纸下载回来的 PDF 保存目录
+      - ${HOST_DOWNLOADS_DIR:-~/Downloads/DPT-RP1}:/data/downloads

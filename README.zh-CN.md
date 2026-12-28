@@ -10,13 +10,13 @@ Digital Paper Manager 是面向 **Sony DPT-RP1** 的开源局域网无线文档�
 
 ## 平台概览
 
-| | macOS 版 | iOS 版（iPhone / iPad） |
-|---|---|---|
-| **源码位置** | 仓库根目录 | [`ios/`](ios/README.md) |
-| **技术栈** | Electron + 内置 `dptrp1` CLI（[`janten/dpt-rp1-py`](https://github.com/janten/dpt-rp1-py)） | 原生 SwiftUI + 纯 Swift 协议层 `DPTCore`（不内嵌 Electron/Python） |
-| **系统要求** | Apple Silicon Mac（arm64） | iOS 17.0+，源码构建需 Xcode 与 XcodeGen |
-| **凭据存储** | 本机 `~/.dptrp1/`（`deviceid.dat`、`privatekey.dat`） | iOS Keychain（仅本机）+ 首次连接信任（TOFU）证书固定 |
-| **平台特色** | Finder 拖入上传、macOS 原生 File Promise 一次拖出下载 | Quick Look 预览/分享 PDF、从微信/文件等 App 发送 PDF 并自选目标文件夹 |
+| | macOS 版 | iOS 版（iPhone / iPad） | Docker MCP Server（AI Agent 集成） |
+|---|---|---|---|
+| **源码位置** | 仓库根目录 | [`ios/`](ios/README.md) | [`mcp/`](mcp/README.md) |
+| **技术栈** | Electron + 内置 `dptrp1` CLI（[`janten/dpt-rp1-py`](https://github.com/janten/dpt-rp1-py)） | 原生 SwiftUI + 纯 Swift 协议层 `DPTCore`（不内嵌 Electron/Python） | Python + `FastMCP`（Streamable HTTP）+ `dpt-rp1-py` |
+| **系统要求** | Apple Silicon Mac（arm64） | iOS 17.0+，源码构建需 Xcode 与 XcodeGen | Docker（GHCR 自动发布 `linux/arm64` & `linux/amd64`） |
+| **凭据存储** | 本机 `~/.dptrp1/`（`deviceid.dat`、`privatekey.dat`） | iOS Keychain（仅本机）+ 首次连接信任（TOFU）证书固定 | 只读挂载 `~/.dptrp1/`（直接复用现有配对凭据） |
+| **平台特色** | Finder 拖入上传、macOS 原生 File Promise 一次拖出下载 | Quick Look 预览/分享 PDF、从微信/文件等 App 发送 PDF 并自选目标文件夹 | 通过 Hermes / Claude / Cursor 直接发送本地 PDF、在线 PDF 链接（如 arXiv）或 Base64 到电子纸 |
 
 ## 功能特性
 
@@ -103,6 +103,20 @@ open DigitalPaperManager.xcodeproj
 
 ### 从微信等 App 发送 PDF
 在微信里打开 PDF → 点右上角 **`...`** → **用其他应用打开** → 往右滑（或点 **更多**）选择 **电子纸**，App 会弹出目标文件夹列表，选好文件夹点 **上传** 即可。
+
+---
+
+## Docker MCP Server（Hermes / AI Agent 集成）
+
+详细说明见 [`mcp/README.md`](mcp/README.md)。
+
+[`mcp/`](mcp/) 目录提供了一个常驻型 Streamable HTTP MCP Server，并通过 GitHub Actions 自动发布双架构 Docker 镜像（`ghcr.io/vrpolice/dpt-rp1-mcp:latest`）。可直接接入 **Hermes Agent**、Claude、Cursor 等支持 MCP 的客户端，复用本机 `~/.dptrp1/` 凭据，在对话中直接把本地 PDF 或在线 PDF/arXiv 链接发送到电子纸。
+
+```bash
+cd mcp
+cp .env.example .env
+docker compose pull && docker compose up -d
+```
 
 ---
 

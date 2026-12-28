@@ -10,13 +10,13 @@ Digital Paper Manager is an open-source wireless document manager for the **Sony
 
 ## Platforms at a Glance
 
-| | macOS App | iOS App (iPhone & iPad) |
-|---|---|---|
-| **Location** | Repository root | [`ios/`](ios/README.md) |
-| **Stack** | Electron + bundled `dptrp1` CLI ([`janten/dpt-rp1-py`](https://github.com/janten/dpt-rp1-py)) | Native SwiftUI + Swift `DPTCore` (no Electron/Python) |
-| **Requirements** | Apple Silicon Mac (arm64) | iOS 17.0+, Xcode + XcodeGen for source build |
-| **Credentials** | Local `~/.dptrp1/` (`deviceid.dat`, `privatekey.dat`) | iOS Keychain (this-device-only) + TOFU TLS cert pinning |
-| **Platform Highlights** | Finder drag-in upload & native File Promise one-step drag-out download | Quick Look PDF preview/share, import PDFs from WeChat/Files with destination folder picker |
+| | macOS App | iOS App (iPhone & iPad) | Docker MCP Server (AI Agents) |
+|---|---|---|---|
+| **Location** | Repository root | [`ios/`](ios/README.md) | [`mcp/`](mcp/README.md) |
+| **Stack** | Electron + bundled `dptrp1` CLI ([`janten/dpt-rp1-py`](https://github.com/janten/dpt-rp1-py)) | Native SwiftUI + Swift `DPTCore` (no Electron/Python) | Python + `FastMCP` (Streamable HTTP) + `dpt-rp1-py` |
+| **Requirements** | Apple Silicon Mac (arm64) | iOS 17.0+, Xcode + XcodeGen for source build | Docker (`linux/arm64` & `linux/amd64` on GHCR) |
+| **Credentials** | Local `~/.dptrp1/` (`deviceid.dat`, `privatekey.dat`) | iOS Keychain (this-device-only) + TOFU TLS cert pinning | Mounts `~/.dptrp1/` read-only (reuses Mac credentials) |
+| **Platform Highlights** | Finder drag-in upload & native File Promise one-step drag-out download | Quick Look PDF preview/share, import PDFs from WeChat/Files with destination folder picker | Send local PDFs, arXiv/HTTP URLs, or base64 PDFs to DPT-RP1 directly from Hermes / Claude / Cursor |
 
 ## Features
 
@@ -103,6 +103,20 @@ open DigitalPaperManager.xcodeproj
 
 ### Sending PDFs from WeChat or Other Apps
 Open a PDF in WeChat → tap **`...`** → **Open in Other App** → scroll right (or tap **More**) and choose **Digital Paper**. The app opens a destination folder picker showing all folders on your Digital Paper so you can upload directly to the folder you want.
+
+---
+
+## Docker MCP Server (Hermes / AI Agents)
+
+See [`mcp/README.md`](mcp/README.md) for full details.
+
+The [`mcp/`](mcp/) directory provides an always-on Streamable HTTP MCP Server packaged as a multi-arch Docker image (`ghcr.io/vrpolice/dpt-rp1-mcp:latest`) so AI assistants such as **Hermes Agent**, **Claude**, or **Cursor** can browse folders and send PDFs (local files, direct PDF/arXiv URLs, or base64 payloads) to your Sony DPT-RP1 over the local network while reusing your existing `~/.dptrp1/` credentials.
+
+```bash
+cd mcp
+cp .env.example .env
+docker compose pull && docker compose up -d
+```
 
 ---
 
